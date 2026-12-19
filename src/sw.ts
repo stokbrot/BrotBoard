@@ -19,7 +19,7 @@ interface PrecacheEntry {
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const MANIFEST: Array<PrecacheEntry | string> = (self as unknown as { __WB_MANIFEST: Array<PrecacheEntry | string> }).__WB_MANIFEST;
-const CACHE = 'kibitz-precache';
+const CACHE = 'brotboard-precache';
 
 const entries = MANIFEST.map((e) => (typeof e === 'string' ? { url: e, revision: null } : e));
 /** Absolute URL → cache key (revisioned files carry their revision, so a changed file is fetched again). */
@@ -125,7 +125,7 @@ async function fetchNavigation(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const own = keys.get(url.origin + url.pathname);
   if (own && url.pathname !== '/') return fromCache(own, req);
-  // Files that are not precached (e.g. /kibitz-extension.zip) come from the network, never as the app.
+  // Files that are not precached (e.g. /brotboard-extension.zip) come from the network, never as the app.
   if (/\.[a-z0-9]+$/i.test(url.pathname)) return fetch(req);
   const index = keys.get(INDEX);
   return index ? fromCache(index, req) : fetch(req);

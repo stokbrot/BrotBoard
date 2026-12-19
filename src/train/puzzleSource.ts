@@ -122,7 +122,7 @@ export function createPuzzleSource(deps: PuzzleSourceDeps): PuzzleSource {
 }
 
 /** Browser: whether a file is in the Cache API store that `browserGetJson` fills. */
-export function browserHas(cacheName = 'kibitz-train'): (path: string) => Promise<boolean> {
+export function browserHas(cacheName = 'brotboard-train'): (path: string) => Promise<boolean> {
   return async (path) => {
     if (typeof caches === 'undefined') return true; // nothing to fill: never fetch ahead
     const cache = await caches.open(cacheName).catch(() => null);
@@ -131,7 +131,7 @@ export function browserHas(cacheName = 'kibitz-train'): (path: string) => Promis
 }
 
 /** Browser: GET with the Cache API in front (a visited file works offline). */
-export function browserGetJson(cacheName = 'kibitz-train'): (path: string) => Promise<unknown> {
+export function browserGetJson(cacheName = 'brotboard-train'): (path: string) => Promise<unknown> {
   return async (path) => {
     const url = new URL(path, document.baseURI).href;
     const cache = typeof caches !== 'undefined' ? await caches.open(cacheName).catch(() => null) : null;

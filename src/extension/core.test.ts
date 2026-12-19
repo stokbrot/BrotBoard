@@ -9,7 +9,7 @@ interface Core {
   isPgn(text: unknown): boolean;
   reviewUrl(game: { kind: 'pgn' | 'game'; text: string }, appUrl?: string): string;
 }
-const core = (globalThis as unknown as { KibitzCore: Core }).KibitzCore;
+const core = (globalThis as unknown as { BrotboardCore: Core }).BrotboardCore;
 
 describe('extension core', () => {
   it('recognises chess.com game links in every form', () => {
@@ -32,7 +32,7 @@ describe('extension core', () => {
 
   it('puts the game in the fragment, and the app reads it back unchanged', () => {
     const url = core.reviewUrl({ kind: 'pgn', text: REFERENCE_PGN });
-    expect(url.startsWith('https://kibitz.stokbrot.workers.dev/#pgn=')).toBe(true);
+    expect(url.startsWith(`${core.APP_URL}#pgn=`)).toBe(true);
     expect(url).not.toContain('?');
     const back = parseFragment(new URL(url).hash);
     expect(back).toEqual({ kind: 'pgn', text: REFERENCE_PGN });

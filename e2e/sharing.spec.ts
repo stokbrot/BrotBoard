@@ -5,9 +5,9 @@ test('desktop sharing page offers the extension zip, and the zip is served', asy
   await page.goto('/#sharing');
   await expect(page.getByTestId('sharing')).toHaveAttribute('data-device', 'desktop');
   const link = page.getByTestId('extension-download');
-  await expect(link).toHaveAttribute('href', '/kibitz-extension.zip');
+  await expect(link).toHaveAttribute('href', '/brotboard-extension.zip');
 
-  const res = await request.get('/kibitz-extension.zip');
+  const res = await request.get('/brotboard-extension.zip');
   expect(res.status()).toBe(200);
   const body = await res.body();
   // A ZIP starts with "PK\x03\x04", not with index.html.

@@ -1,4 +1,4 @@
-.kibitz-btn {
+.brotboard-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14,10 +14,10 @@
   font: 700 16px/1 system-ui, sans-serif;
   cursor: pointer;
 }
-.kibitz-btn:hover { background: #8fc45a; }
-.kibitz-btn img { width: 20px; height: 20px; }
-.kibitz-game-over { width: 100%; }
-.kibitz-floating {
+.brotboard-btn:hover { background: #8fc45a; }
+.brotboard-btn img { width: 20px; height: 20px; }
+.brotboard-game-over { width: 100%; }
+.brotboard-floating {
   position: fixed;
   right: 16px;
   bottom: 16px;
@@ -25,7 +25,7 @@
   margin: 0;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
-.kibitz-toast {
+.brotboard-toast {
   position: fixed;
   left: 50%;
   bottom: 72px;

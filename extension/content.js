@@ -1,20 +1,20 @@
 /*
- * Kibitz extension: adds a "Review" button on chess.com.
+ * Brotboard extension: adds a "Review" button on chess.com.
  * Places (found by visible text, see core.js): next to "Game Review" on the game-over screen, and
  * inside the Share dialog. On a game page where neither is present, a small floating button.
- * One click opens Kibitz with the PGN (or the game link) in the URL fragment.
+ * One click opens Brotboard with the PGN (or the game link) in the URL fragment.
  */
 (function () {
   'use strict';
-  var core = globalThis.KibitzCore;
+  var core = globalThis.BrotboardCore;
   if (!core) return;
-  var MARK = 'data-kibitz';
+  var MARK = 'data-brotboard';
   var ICON = chrome.runtime.getURL('icons/icon-32.png');
 
   function makeButton(place) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'kibitz-btn kibitz-' + place;
+    b.className = 'brotboard-btn brotboard-' + place;
     b.setAttribute(MARK, place);
     b.title = 'Review in Brotboard';
     var img = document.createElement('img');
@@ -40,10 +40,10 @@
 
   var toastTimer = 0;
   function toast(text) {
-    var t = document.querySelector('.kibitz-toast');
+    var t = document.querySelector('.brotboard-toast');
     if (!t) {
       t = document.createElement('div');
-      t.className = 'kibitz-toast';
+      t.className = 'brotboard-toast';
       t.setAttribute('role', 'alert');
       document.body.appendChild(t);
     }

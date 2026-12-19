@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect, test, type BrowserContext } from '@playwright/test';
 import { REFERENCE_PGN } from '../src/shared/fixtures/referenceGame';
+import '../extension/core.js';
 
 // Desktop only (see playwright.config.ts): loads the real unpacked extension into Chromium and
 // serves stand-in chess.com pages. The real site could not be reached from the build machine.
 const EXT = resolve('extension');
-const APP = 'https://kibitz.stokbrot.workers.dev/';
+const APP = (globalThis as unknown as { BrotboardCore: { APP_URL: string } }).BrotboardCore.APP_URL;
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const PAGES: Record<string, string> = {
@@ -33,7 +34,7 @@ async function launch(): Promise<BrowserContext> {
     const body = PAGES[path];
     return route.fulfill({ status: body ? 200 : 404, contentType: 'text/html', body: `<!doctype html><html><body>${body ?? ''}</body></html>` });
   });
-  await ctx.route(`${APP}**`, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Kibitz</title>' }));
+  await ctx.route(`${APP}**`, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Brotboard</title>' }));
   return ctx;
 }
 
@@ -47,10 +48,10 @@ test('game-over screen: Review next to Game Review opens the game link', async (
   const ctx = await launch();
   const page = await ctx.newPage();
   await page.goto('https://www.chess.com/game/live/123456');
-  const btn = page.locator('[data-kibitz="game-over"]');
+  const btn = page.locator('[data-brotboard="game-over"]');
   await expect(btn).toBeVisible();
   await expect(btn).toHaveText('Review');
-  await expect(page.locator('[data-kibitz="floating"]')).toHaveCount(0);
+  await expect(page.locator('[data-brotboard="floating"]')).toHaveCount(0);
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
   await opened.waitForLoadState();
   expect(opened.url().startsWith(APP)).toBe(true);
@@ -63,7 +64,7 @@ test('share dialog: Review sends the whole PGN in the fragment', async () => {
   const ctx = await launch();
   const page = await ctx.newPage();
   await page.goto('https://www.chess.com/play/online');
-  const btn = page.locator('[role=dialog] [data-kibitz="share"]');
+  const btn = page.locator('[role=dialog] [data-brotboard="share"]');
   await expect(btn).toBeVisible();
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
   await opened.waitForLoadState();
@@ -75,14 +76,14 @@ test('unknown layout: floating button still works; no button off game pages', as
   const ctx = await launch();
   const page = await ctx.newPage();
   await page.goto('https://www.chess.com/game/daily/987');
-  const btn = page.locator('[data-kibitz="floating"]');
+  const btn = page.locator('[data-brotboard="floating"]');
   await expect(btn).toBeVisible();
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
   await opened.waitForLoadState();
   expect(fragmentOf(opened.url())).toEqual({ kind: 'game', text: 'https://www.chess.com/game/daily/987' });
   await page.goto('https://www.chess.com/home');
   await page.waitForTimeout(800);
-  await expect(page.locator('[data-kibitz]')).toHaveCount(0);
+  await expect(page.locator('[data-brotboard]')).toHaveCount(0);
   await ctx.close();
 });
 
@@ -93,8 +94,8 @@ test('nothing usable: one clear sentence instead of a broken review', async () =
   // Simulate chess.com changing its URLs after load: the floating button finds no game.
   await page.evaluate(() => history.replaceState(null, '', '/something-else'));
   const tabs = ctx.pages().length;
-  await page.locator('[data-kibitz="floating"]').click();
-  await expect(page.locator('.kibitz-toast')).toContainText('no game found on this page');
+  await page.locator('[data-brotboard="floating"]').click();
+  await expect(page.locator('.brotboard-toast')).toContainText('no game found on this page');
   expect(ctx.pages()).toHaveLength(tabs);
   await ctx.close();
 });

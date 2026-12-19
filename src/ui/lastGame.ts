@@ -1,5 +1,5 @@
 /** The last pasted game, kept in localStorage until real storage arrives (stage 4). */
-const KEY = 'kibitz.lastPgn';
+const KEY = 'brotboard.lastPgn';
 
 export function loadLastPgn(): string | null {
   try {

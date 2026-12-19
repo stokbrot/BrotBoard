@@ -56,7 +56,7 @@ test('the service worker stores a shared PGN and redirects to /?shared=1', async
     form.append('file', new File([pgn], 'game.pgn', { type: 'application/x-chess-pgn' }));
     const res = await fetch('/share-target', { method: 'POST', body: form });
     const stored = await new Promise<unknown>((resolve, reject) => {
-      const open = indexedDB.open('kibitz');
+      const open = indexedDB.open('brotboard');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         const req = open.result.transaction('meta').objectStore('meta').get('pendingShare');

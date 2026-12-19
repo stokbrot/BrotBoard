@@ -30,7 +30,7 @@ async function solve(page: Page) {
 
 test.describe('puzzles', () => {
   test('the Train button opens two tiles; puzzles start at 1000', async ({ page, context }) => {
-    await context.addInitScript((p) => localStorage.setItem('kibitz.lastPgn', p), REFERENCE_PGN);
+    await context.addInitScript((p) => localStorage.setItem('brotboard.lastPgn', p), REFERENCE_PGN);
     await page.goto('/');
     await page.getByTestId('train-button').click();
     await expect(page.getByTestId('train')).toBeVisible();
@@ -42,7 +42,7 @@ test.describe('puzzles', () => {
   });
 
   test('the header with the Train button fits the width', async ({ page, context }) => {
-    await context.addInitScript((p) => localStorage.setItem('kibitz.lastPgn', p), REFERENCE_PGN);
+    await context.addInitScript((p) => localStorage.setItem('brotboard.lastPgn', p), REFERENCE_PGN);
     await page.goto('/');
     await expect(page.getByTestId('train-button')).toBeVisible();
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

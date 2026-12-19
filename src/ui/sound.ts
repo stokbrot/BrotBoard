@@ -5,7 +5,7 @@
  */
 export type MoveSound = 'move' | 'capture' | 'check';
 
-const MUTE_KEY = 'kibitz.muted';
+const MUTE_KEY = 'brotboard.muted';
 let ctx: AudioContext | null = null;
 let noise: AudioBuffer | null = null;
 

@@ -36,7 +36,7 @@ export function SharingPage({ onBack }: { onBack(): void }) {
       : device === 'desktop'
         ? [
             <>
-              <a className="sharing-link" href="/kibitz-extension.zip" download data-testid="extension-download">
+              <a className="sharing-link" href="/brotboard-extension.zip" download data-testid="extension-download">
                 Download the extension
               </a>{' '}
               → unzip

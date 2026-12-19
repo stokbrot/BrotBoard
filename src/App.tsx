@@ -30,7 +30,7 @@ function Later({ children }: { children: ReactNode }) {
 }
 
 /** Marks history entries this app pushed, so "back" can return to them instead of leaving the app. */
-const PUSHED = 'kibitz-review';
+const PUSHED = 'brotboard-review';
 
 /**
  * The route is the URL hash without '#': '' (summary), 'games', 'sharing', 'review', 'review=<ply>'

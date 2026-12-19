@@ -5,7 +5,7 @@
  * All stores use out-of-line keys: games by `id`, reports by `gameId`, accounts by `id`,
  * meta by a fixed name (`selection`, `lastSync`, `pendingShare`, ...).
  */
-export const DB_NAME = 'kibitz';
+export const DB_NAME = 'brotboard';
 export const DB_VERSION = 1;
 export const STORES = ['accounts', 'games', 'reports', 'meta'] as const;
 export type StoreName = (typeof STORES)[number];

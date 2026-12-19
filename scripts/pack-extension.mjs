@@ -1,11 +1,11 @@
-// Packs extension/ into public/kibitz-extension.zip (served by the app for the desktop install
+// Packs extension/ into public/brotboard-extension.zip (served by the app for the desktop install
 // steps). Plain stored zip, written by hand so no extra dependency is needed. Runs before dev/build.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { crc32 } from 'node:zlib';
 
 const SRC = 'extension';
-const OUT = 'public/kibitz-extension.zip';
+const OUT = 'public/brotboard-extension.zip';
 
 function files(dir) {
   return readdirSync(dir)

@@ -5,7 +5,7 @@ const TOTAL_PLIES = 51;
 const KEY = ['mistake', 'miss', 'blunder', 'great', 'brilliant'];
 
 test.beforeEach(async ({ context }) => {
-  await context.addInitScript((p) => localStorage.setItem('kibitz.lastPgn', p), REFERENCE_PGN);
+  await context.addInitScript((p) => localStorage.setItem('brotboard.lastPgn', p), REFERENCE_PGN);
 });
 
 async function waitForComplete(page: Page) {

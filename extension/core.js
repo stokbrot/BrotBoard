@@ -1,12 +1,13 @@
 /*
- * Kibitz extension: page-independent logic (no chess.com class names).
+ * Brotboard extension: page-independent logic (no chess.com class names).
  * Loaded as a classic content script before content.js; also imported by the unit tests.
- * Exposes globalThis.KibitzCore.
+ * Exposes globalThis.BrotboardCore.
  */
 (function (g) {
   'use strict';
 
-  var APP_URL = 'https://kibitz.stokbrot.workers.dev/';
+  // The app's address: the only place it is set. Placeholder until the own domain is live.
+  var APP_URL = 'https://APP-DOMAIN-HERE.example/';
   var HOST = /^https?:\/\/(?:www\.)?chess\.com/i;
 
   /** Canonical game link for a chess.com game URL or path, or null. */
@@ -109,10 +110,10 @@
   }
 
   var MESSAGES = {
-    notFound: 'Brotboard: no game found on this page. chess.com may have changed it. Copy the PGN (Share → PGN) and tap Paste in Kibitz.',
+    notFound: 'Brotboard: no game found on this page. chess.com may have changed it. Copy the PGN (Share → PGN) and tap Paste in Brotboard.',
   };
 
-  g.KibitzCore = {
+  g.BrotboardCore = {
     APP_URL: APP_URL,
     MESSAGES: MESSAGES,
     gameLink: gameLink,
