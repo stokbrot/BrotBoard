@@ -187,4 +187,5 @@ tests (extension on the PC, phone after merge), then fix what they report.
 
 ## Smooth board drag (Dec 19)
 - Own pointer drag in `ReviewBoard`: piece centred under the pointer from the first press, moved per frame without React renders, no slide animation after a drop, hover frame on the target square. Board colours from the friend's design. Details in DECISIONS.md.
-- Open: the user tries it on the PC and phone. The friend's piece set needs its image files (12 SVGs or PNGs) before it can be used.
+- Own soft piece set "brot" (`scripts/make-pieces.mjs` → `public/pieces/brot/`), replaces cburnett.
+- Open: the user tries drag and pieces on the PC and phone.
