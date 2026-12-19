@@ -91,7 +91,7 @@ writes them to `dist`, and any web server can host them, see
 (service worker with `autoUpdate`).
 
 **App address:** set in exactly one place, `APP_URL` in [`extension/core.js`](extension/core.js)
-(currently the placeholder `https://APP-DOMAIN-HERE.example/`). Only the browser extension needs
+(currently the placeholder `https://app-domain-here.example/`). Only the browser extension needs
 it; the app itself works on any address. Enter the domain there once it is live; the tests read
 it from there too.
 

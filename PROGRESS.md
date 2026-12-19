@@ -182,5 +182,5 @@ tests (extension on the PC, phone after merge), then fix what they report.
 
 ## Rename and own server (Dec 19)
 - Every remaining "kibitz" name is now "brotboard" (storage, caches, extension zip and classes). Details in DECISIONS.md.
-- Cloudflare address removed; hosting moves to an own server, domain follows. The address is set only in `APP_URL` in `extension/core.js` (placeholder `https://APP-DOMAIN-HERE.example/`).
+- Cloudflare address removed; hosting moves to an own server, domain follows. The address is set only in `APP_URL` in `extension/core.js` (placeholder `https://app-domain-here.example/`).
 - Open: put the real domain into `APP_URL` once it is live.

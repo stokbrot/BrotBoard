@@ -243,4 +243,4 @@ Small decisions made without asking, newest last. Change any of them freely.
 ## Internal names and address
 - All remaining old names are now `brotboard`: IndexedDB `brotboard`, localStorage `brotboard.lastPgn` / `brotboard.muted`, caches `brotboard-precache` / `brotboard-train`, history marker `brotboard-review`, `/brotboard-extension.zip`, extension global `BrotboardCore`, CSS classes `brotboard-*` and `data-brotboard`.
 - Stored data under the old names is not migrated: the app moves to its own domain and starts with empty storage there anyway.
-- Hosting moves from Cloudflare (workers.dev) to an own server; the domain follows. The app address is set in one place only, `APP_URL` in `extension/core.js`, as a placeholder (`https://APP-DOMAIN-HERE.example/`) until then. Tests read it from there.
+- Hosting moves from Cloudflare (workers.dev) to an own server; the domain follows. The app address is set in one place only, `APP_URL` in `extension/core.js`, as a placeholder (`https://app-domain-here.example/`) until then. Tests read it from there.

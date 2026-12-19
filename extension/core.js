@@ -7,7 +7,8 @@
   'use strict';
 
   // The app's address: the only place it is set. Placeholder until the own domain is live.
-  var APP_URL = 'https://APP-DOMAIN-HERE.example/';
+  // Lower case: browsers lower-case the host, and the tests compare against this string.
+  var APP_URL = 'https://app-domain-here.example/';
   var HOST = /^https?:\/\/(?:www\.)?chess\.com/i;
 
   /** Canonical game link for a chess.com game URL or path, or null. */
