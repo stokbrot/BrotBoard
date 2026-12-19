@@ -9,6 +9,23 @@ import type { CheckedLine, OpeningSource } from './openings/format';
 
 /** Largest loss (expected points) allowed for my moves, by line kind. */
 export const MAX_LOSS: Record<OpeningLineKind, number> = { main: 0.05, side: 0.05, trap: 0.15, punish: 0.15, avoid: 0.15 };
+/**
+ * Limit for my moves in the trunk (the moves every line of the file starts with): they define the
+ * opening, which is the learner's choice (the Budapest's 2...e5 is a little worse for Black by the
+ * engine, and that is fine), so only a real mistake fails there.
+ */
+export const TRUNK_MAX_LOSS = 0.15;
+
+/** Number of plies all lines share from the start. */
+export function trunkLength(lines: { uci: string }[][]): number {
+  if (!lines.length) return 0;
+  let n = 0;
+  for (;;) {
+    const u = lines[0]![n]?.uci;
+    if (!u || lines.some((l) => l[n]?.uci !== u)) return n;
+    n++;
+  }
+}
 
 /** One move to check with the engine (each position + move once, with the strictest limit). */
 export interface MoveCheck {
@@ -37,6 +54,7 @@ export function mergeOpening(src: OpeningSource, checked: CheckedLine[], nameOf:
   const lines: OpeningLine[] = [];
   const warnings: string[] = [];
   const seen = new Set<string>();
+  const trunk = trunkLength(checked.map((c) => c.moves));
   for (const { index, line, moves } of checked) {
     const where = `${src.id} line ${index + 1} "${line.name}"`;
     const uci = moves.map((m) => m.uci);
@@ -67,7 +85,7 @@ export function mergeOpening(src: OpeningSource, checked: CheckedLine[], nameOf:
       if (node.name) parentName = node.name;
       siblings = node.children;
       const key = `${bookKey(m.fenBefore)} ${m.uci}`;
-      const maxLoss = MAX_LOSS[line.kind];
+      const maxLoss = ply < trunk ? Math.max(MAX_LOSS[line.kind], TRUNK_MAX_LOSS) : MAX_LOSS[line.kind];
       const prev = checks.get(key);
       if (!prev) checks.set(key, { fenBefore: m.fenBefore, uci: m.uci, san: m.san, mine: m.mine, maxLoss, where: `${where} ply ${ply + 1}` });
       else if (maxLoss < prev.maxLoss) prev.maxLoss = maxLoss;

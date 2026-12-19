@@ -28,6 +28,8 @@ import { checkOpening, LINE_KINDS } from './openings/format';
 
 const OUT = path.resolve('public/openings');
 const NODES = 300_000;
+/** A move over its limit is searched again this deep before it fails (300k nodes can be noisy). */
+const DEEP_NODES = 1_500_000;
 const RATING = 1500;
 const THEIR_WARN_LOSS = 0.15;
 /** Trap, punish and avoid lines must end at least this good for me. */
@@ -96,9 +98,10 @@ let failed = 0;
 if (useEngine && built.length) {
   const pool = new EnginePool(createNodeEngine, 3);
   const cache = new Map<string, Promise<SearchResult>>();
-  const search = (fen: string) => {
-    let p = cache.get(fen);
-    if (!p) cache.set(fen, (p = pool.search({ fen, nodes: NODES, multipv: 1 }, { priority: 'pass1' })));
+  const search = (fen: string, nodes = NODES) => {
+    const key = `${nodes} ${fen}`;
+    let p = cache.get(key);
+    if (!p) cache.set(key, (p = pool.search({ fen, nodes, multipv: 1 }, { priority: 'pass1' })));
     return p;
   };
   const toMove = (fen: string) => (fen.split(' ')[1] === 'b' ? 'black' : 'white') as 'white' | 'black';
@@ -113,15 +116,22 @@ if (useEngine && built.length) {
           checked++;
           return;
         }
-        const [b, a] = await Promise.all([search(c.fenBefore), search(after.fen())]);
-        const sb = b.lines[0]?.score;
-        const sa = a.lines[0]?.score;
-        if (!sb || !sa) {
+        const lossAt = async (nodes: number) => {
+          const [b, a] = await Promise.all([search(c.fenBefore, nodes), search(after.fen(), nodes)]);
+          const sb = b.lines[0]?.score;
+          const sa = a.lines[0]?.score;
+          if (!sb || !sa) return undefined;
+          const loss = expectedFromScore(sb, mover, mover, RATING) - expectedFromScore(sa, mover, mover === 'white' ? 'black' : 'white', RATING);
+          return { loss, b };
+        };
+        let r = await lossAt(NODES);
+        if (!r) {
           console.log(`warn  ${c.where}: no engine score, not checked`);
           return;
         }
+        if (c.mine && r.loss > c.maxLoss) r = (await lossAt(DEEP_NODES)) ?? r;
         checked++;
-        const loss = expectedFromScore(sb, mover, mover, RATING) - expectedFromScore(sa, mover, mover === 'white' ? 'black' : 'white', RATING);
+        const { loss, b } = r;
         if (c.mine && loss > c.maxLoss) {
           failed++;
           console.log(`FAIL  ${c.where}: ${c.san} loses ${loss.toFixed(3)} (max ${c.maxLoss}, best ${b.lines[0]!.pv[0]})`);

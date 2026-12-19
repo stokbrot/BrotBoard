@@ -266,3 +266,4 @@ Small decisions made without asking, newest last. Change any of them freely.
 - Mastery per line (new / learning / needs work / mastered) replaces the bare position count in the list; the Train tile keeps "positions in box ≥ 2 / all".
 - New lines per day: 5 (was 3), because the files are much larger now.
 - A wrong move no longer jumps back with an arrow by itself: the card says "Not your repertoire move" with Try again / Show move, so the learner can think again first.
+- Engine check of opening files: a move over its limit at 300k nodes is searched again at 1.5M nodes before it fails (300k is noisy around 0.05). The trunk every line of a file shares defines the opening (the learner's choice, e.g. the Budapest's 2...e5): my moves there may lose up to 0.15. Same rules in `scripts/eval-line.ts` and the build.

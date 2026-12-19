@@ -105,6 +105,8 @@ describe('merge (build)', () => {
     const nf3 = m.checks.find((x) => x.san === 'Nf3')!;
     expect(nf3.maxLoss).toBe(0.05);
     expect(m.checks.find((x) => x.san === 'Nxf7')!.maxLoss).toBe(0.15);
+    // The trunk every line shares (here 1.e4) defines the opening: only a real mistake fails there.
+    expect(m.checks.find((x) => x.san === 'e4')!.maxLoss).toBe(0.15);
   });
 });
 
