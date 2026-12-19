@@ -1,12 +1,32 @@
 {
   "pieces": [
     {
+      "id": "3d_neo",
+      "name": "3d Neo"
+    },
+    {
+      "id": "alpha",
+      "name": "Alpha"
+    },
+    {
       "id": "brot",
       "name": "Brot"
     },
     {
       "id": "classic",
       "name": "Classic"
+    },
+    {
+      "id": "neo",
+      "name": "Neo"
+    },
+    {
+      "id": "neo_wood",
+      "name": "Neo Wood"
+    },
+    {
+      "id": "wood",
+      "name": "Wood"
     }
   ],
   "boards": [
