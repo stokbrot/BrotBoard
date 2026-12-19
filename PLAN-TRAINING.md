@@ -77,70 +77,99 @@ Train → Puzzles: a line above the board ("White to move" / "Black to move"), t
 side to move, then after the attempt the card with ✓ or ✗, rating change and theme. Bottom
 row: `Show solution · Next` while solving, `Retry · Next` after a fail, `Next` after a solve.
 
-## Stage 8: Learn new openings
+## Stage 8: Opening trainer (rebuilt Dec 19: traps inside the openings, mastery, five drills)
+
+The trainer is for **really mastering** a small repertoire: deep main lines, the common
+sidelines at 800–1500, traps I can set, mistakes I must punish, traps I must not walk into, and a
+short explanation for the important moves. There is no separate Traps group any more.
 
 ### Opening data
 
-- Source: `lichess-org/chess-openings` (**CC0**, already used for Book moves). The raw TSV
-  files have about 3,500 named lines with their moves.
-- A curated catalogue `src/train/openings/catalogue.ts` (our own text) of about **24 openings
-  for club players**, half for White, half for Black, for example:
-  - White: Italian Game, Ruy Lopez, Scotch, Vienna, London System, Queen's Gambit, English,
-    Catalan (lite).
-  - Black vs 1.e4: Caro-Kann, French, Scandinavian, Sicilian (Accelerated Dragon or
-    Alapin-proof setup), 1…e5 main lines.
-  - Black vs 1.d4: Queen's Gambit Declined, Slav, King's Indian, Dutch; vs 1.c4/1.Nf3: one
-    simple setup.
-  Each entry: name, colour, the TSV name prefix(es) it covers, a one-sentence **idea** in plain
-  words ("Fight for the centre with …c6 and …d5; solid and easy to play") and 2–3 key ideas
-  shown once while learning.
-- Build-time script `scripts/build-opening-trees.ts`: for each catalogue entry, merge its TSV
-  lines into a move tree up to 14 plies (16 for very short openings). **Every move of "my"
-  side is checked with Stockfish** (node engine, same settings as the app): if it loses more
-  than 0.05 expected points against the engine's best, the line is cut there and logged.
-  Opponent branches = the variations in the TSV, weighted with the main line first. Output
-  `public/openings/<id>.json`, committed.
+- **Source files** `scripts/openings/<id>.ts` (our own selection and wording), one per opening,
+  `export default` an `OpeningSource` (`scripts/openings/format.ts`, rules in
+  `scripts/openings/README.md`): id, name, colour, list group ("1.e4", "1.d4", "Flank",
+  "vs 1.e4", "vs 1.d4", "vs others"), idea, 3–5 key ideas, and lines. Each line has a **kind**
+  (`main`, `side`, `trap`, `punish`, `avoid`), a name, a weight (1–100, how often opponents go
+  there; default main 50, others 10) and SAN moves with `{notes}` after moves. One move of mine
+  per position across the whole file.
+- `npx tsx scripts/check-openings.ts [id]`: fast check (legal moves, format, one move of mine
+  per position, note length, duplicate lines as a warning).
+- `npx tsx scripts/build-opening-trees.ts [--no-engine] [--only id,id] [--skip-bad]`:
+  - checks every file; any problem stops the build (`--skip-bad` skips that file instead),
+  - merges the lines of one opening into one tree (`scripts/opening-merge.ts`, unit-tested). A
+    note belongs to the move just played; two different notes for one move keep the first one
+    (warning). Two lines with the same moves keep the first one (warning).
+  - Stockfish (node engine, 300k nodes): my moves may lose at most **0.05** expected points in
+    main and side lines and **0.15** in trap, punish and avoid lines (a move shared with a main
+    line gets the stricter limit). Trap, punish and avoid lines must **end at least 0.6** for me.
+    Weak opponent moves are only reported.
+  - Output (committed): `public/openings/<id>.json` = `OpeningTree` { id, name, color, group,
+    idea, keyIdeas, root (move tree; nodes carry san, book name, note), lines (id = hash of the
+    UCI moves, kind, name, weight, UCI moves) } and `public/openings/index.json` = list of
+    { id, name, color, group, idea, lines, positions, start, kinds }. Without `--only` the folder
+    is rebuilt (old files such as the former `trap-*.json` disappear).
 
-### Learning flow (the Chessable / chess.com Lessons idea, minimal)
+### Screens
 
-1. **Choose:** Train → Openings shows the openings in two short groups (White, Black), each with
-   name and the first moves. Openings I already play (seen in my games) carry a small "You play
-   this" mark. One tap chooses; it becomes the current opening on the tile.
-2. **Learn:** a new line is shown move by move. The board plays both sides, the card shows the
-   move, the variation name when it changes, and the idea sentence at the start. Then the user
-   plays the line once themselves with hints (arrow after a wrong move).
-3. **Practise:** spaced repetition per position (below). The trainer starts at the root,
-   plays the opponent's moves (choosing branches that contain due positions), and I play mine.
-   Wrong move: the piece goes back, the right move shows as an arrow, that position resets.
-4. **Progress:** "14/30" = positions in box ≥ 2 out of all my positions in that opening. The
-   order is fixed: main line first, then side branches, max 3 new lines per day so the
-   schedule stays small.
+- **Train → Openings:** a White / Black switch, then the openings of that colour grouped by
+  `group`. Each row: name, first moves, a thin mastery bar (mastered / learning / needs work),
+  and the due count ("3 due", "New", or "4/13" mastered). "Practise all · n due" on top when
+  anything is due.
+- **Opening detail:** idea and key ideas, mastery bar with "x/y lines mastered", four buttons:
+  `Learn new line`, `Practise · n due` (becomes `Weakest lines` when nothing is due),
+  `Traps & tricks`, `Play it out`. Below, the lines under "Main lines", "Sidelines", "Traps you
+  can set", "Punish their mistakes", "Traps to avoid", each with a mastery dot. Tapping a line
+  plays it (learn if new, practice otherwise, with an `Again` button at the end).
+- **Run:** board from my side; above it the heading, the line's kind badge and name. The card
+  under the board shows the notes of the last two moves (mine and the reply). In trap and punish
+  lines, right after the opponent's mistake: "They fell for the trap! Find the win." /
+  "Mistake! Find the punishment."; in avoid lines "Careful, this is a trap. Find the safe move."
+  A wrong move: "Not your repertoire move" with `Try again` and `Show move`. At the end:
+  `Next` (when the drill has more), `Play on` (free board from that position), `Done`.
+- Learning a new line: the board plays the line by itself, waiting longer on moves with a note
+  (`Next move` and `Skip` buttons), then I play it once with hints. Then it is learned.
 
-### Spaced repetition
+### Drills (`src/train/openingDrill.ts`, pure)
 
-`src/train/schedule.ts`, Leitner boxes, pure functions, `now` injected:
+| Drill | Picks |
+|---|---|
+| Learn | next unlearned line in learning order: main lines, then side lines, then trap/punish/avoid (file order inside); at most **5 new lines a day** |
+| Practise | learned lines with due positions, most due first |
+| Traps & tricks | trap, punish and avoid lines, due or not: learned ones first (most due, lowest box), new ones are learned while the daily limit allows; goes round all of them |
+| Play it out | from the start, the opponent's reply is drawn at random weighted by the summed weights of the learned lines below it, until the end of a line |
+| Weakest | learned lines with the lowest average box, round by round |
+
+A line counts as learned when it was watched and played once, or when every one of my
+positions in it is already scheduled through other lines.
+
+### Spaced repetition and mastery
+
+`src/train/schedule.ts`, Leitner boxes per position (key `<opening id>:<hash of the EPD>`, so
+transpositions share one schedule and progress survives when lines are rewritten):
 
 | Box | Due again after |
 |---|---|
-| 0 | same session (re-asked after 3 other positions) |
+| 0 | same session |
 | 1 | 1 day |
 | 2 | 3 days |
 | 3 | 7 days |
 | 4 | 21 days |
 | 5 | 60 days, then stays |
 
-Right on the first try → box + 1. Wrong or "Show move" → box 0.
+Only the first try at a position in a line counts. Wrong or `Show move` → box 0. Right → one box
+up if the position is due; right on a position that is not due yet changes nothing. Positions of
+lines never learned stay out of the schedule. Each schedule remembers its best box.
 
-### Screen
+Mastery per line: **new** (not learned), **needs work** (a position fell back to box 0/1 after
+reaching box 2, or was right once and is overdue by more than a day), **mastered** (all my
+positions in box 3 or higher), otherwise **learning**. The Train tile shows the current opening
+and "positions in box ≥ 2 / all my positions".
 
-Train → Openings: opening name and progress above the board, the board from my side, the
-move card, bottom row `Show move · Next line`. A small "Change" link next to the opening name
-goes back to the list.
+Stored state (`train.openings` in IndexedDB) is sanitised on load: damaged entries are dropped,
+and so is the state of openings that are no longer in the index.
 
 ### Added after stage 8 (user request, Dec 17)
 
-- **Repeat:** learned lines can be played again when nothing is due; nothing is saved.
-- **Traps:** a third group of short, engine-checked trap lines for low-rated games.
 - **Free board:** a third, slim row on the Train screen. Both sides are mine, every move gets the
   review label. Analysis only, no bot. "Play on" at the end of an opening line opens it there.
 
@@ -184,10 +213,11 @@ export interface Glicko { rating: number; rd: number; vol: number; updatedAt: nu
 export interface PuzzleState { me: Glicko; seen: Record<string, string[]>; played: number } // chunk key → seen ids
 export interface PuzzleOutcome { puzzle: PuzzleRow; solved: boolean; before: number; after: number }
 
-export interface Schedule { box: 0 | 1 | 2 | 3 | 4 | 5; dueAt: number; seen: number }
-export interface OpeningNode { uci: string; san: string; name?: string; children: OpeningNode[] }
-export interface OpeningTree { id: string; name: string; color: Color; idea: string; keyIdeas: string[]; root: OpeningNode[] }
-export interface OpeningState { current?: string; positions: Record<string, Schedule>; learnedLines: Record<string, number> }
+export interface Schedule { box: 0 | 1 | 2 | 3 | 4 | 5; dueAt: number; seen: number; best?: number }
+export interface OpeningNode { uci: string; san: string; name?: string; note?: string; children: OpeningNode[] }
+export interface OpeningLine { id: string; kind: 'main' | 'side' | 'trap' | 'punish' | 'avoid'; name: string; weight: number; moves: string[] }
+export interface OpeningTree { id: string; name: string; color: Color; group: string; idea: string; keyIdeas: string[]; root: OpeningNode[]; lines: OpeningLine[] }
+export interface OpeningState { current?: string; positions: Record<string, Schedule>; learned: Record<string, string[]>; newToday: { day: string; count: number } }
 ```
 
 ### Agent split

@@ -258,3 +258,11 @@ Small decisions made without asking, newest last. Change any of them freely.
 - Folders: `public/pieces/<set>/` with `wK.svg … bP.svg`, `public/boards/<id>.svg` (any 8×8 SVG, a8 top left; `data-name`, `data-light`, `data-dark` on the `<svg>` give the name and the coordinate colours). `scripts/themes-index.mjs` (runs before dev and build) lists every complete folder into `src/ui/themeIndex.json`, so a new folder shows up in the picker by itself.
 - Sets: `brot` (own) and `classic` (cburnett, GPLv2+/CC BY-SA 3.0, back from history, licence in `licenses/pieces-classic-cburnett.md`). Boards: 5 own colour pairs from `scripts/make-boards.mjs`. No chess.com piece sets: they are copyrighted.
 - The choice sits in the account menu ("Board & pieces", tiles with a preview), not on a settings page (the user asked for it). Stored in localStorage (`brotboard.pieces`, `brotboard.board`); the board draws the picked board image under transparent squares.
+
+## Opening trainer rebuilt: traps inside the openings
+- The separate Traps group is gone. Each opening file (`scripts/openings/<id>.ts`) has line kinds `main`, `side`, `trap`, `punish`, `avoid`, with notes on moves and a weight per line. The build merges them (`scripts/opening-merge.ts`), checks my moves with Stockfish (0.05 in main/side, 0.15 in trick lines) and that trick lines end at least 0.6 for me.
+- Position keys stay `<opening id>:<EPD hash>`, so progress of existing openings survives; stored state of openings that no longer exist (the old `trap-*`) is dropped on load. A line also counts as learned when all its positions are already scheduled (old line ids no longer match).
+- Grading: only the first try counts; wrong → box 0 always; right moves a position up only when it is due, so the extra drills (traps, play it out, weakest, a tapped line) cannot inflate the boxes.
+- Mastery per line (new / learning / needs work / mastered) replaces the bare position count in the list; the Train tile keeps "positions in box ≥ 2 / all".
+- New lines per day: 5 (was 3), because the files are much larger now.
+- A wrong move no longer jumps back with an arrow by itself: the card says "Not your repertoire move" with Try again / Show move, so the learner can think again first.
