@@ -1,0 +1,9 @@
+// Cloudflare Workers Builds: serves the static build in dist (no server code).
+// The name must match the Worker in the Cloudflare dashboard.
+{
+  "name": "brotboard",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
