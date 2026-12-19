@@ -29,7 +29,7 @@ Read this first in every session. Then `CLAUDE.md`, then the relevant part of `S
 - [ ] Publish delay (minutes) from the phone → decides if sharing is presented as the main route
       (if usually over 2 minutes).
 - [x] Engine on the S22+: 10 positions 7.3 s, median depth 14, 4 workers, 40-move fast pass ≈ 14.8 s.
-- [x] Cloudflare deploys `main`: https://kibitz.stokbrot.workers.dev (in README).
+- [x] Cloudflare deployed `main` (now moving to an own server; domain follows).
 
 ### Known problems
 - `summary.jpg` is not in the repository (needed as reference in stage 2).
@@ -134,7 +134,7 @@ Not started: wait until the user says which stages to build.
 - `extension/`: Manifest V3, no permissions. "Review" button next to "Game Review" on the
   game-over screen, in the Share dialog, and a floating fallback on game pages. Sends `#pgn=` or
   `#game=` to the live app; one clear sentence if nothing is found.
-- Build packs it into `/kibitz-extension.zip`; the desktop Sharing page links it with 3 steps.
+- Build packs it into `/brotboard-extension.zip`; the desktop Sharing page links it with 3 steps.
 - Tests: 3 unit (link forms, PGN check, fragment round-trip), 4 Playwright with the real extension
   loaded in Chromium on stand-in chess.com pages, 1 for the download.
 
@@ -150,7 +150,7 @@ tests (extension on the PC, phone after merge), then fix what they report.
 - Stage 7: rated puzzles (`#train/puzzles`), Glicko-2, about 153k Lichess puzzles in `public/puzzles/` (regenerate with `scripts/build-puzzles.ts`).
 - Stage 8: opening trainer (`#train/openings`), 18 openings in `public/openings/` (regenerate with `npx tsx scripts/build-opening-trees.ts`, it checks every move with Stockfish).
 - Training state lives in IndexedDB `meta` under `train.puzzle` and `train.openings`.
-- Renamed to Brotboard with a pixel-art toast-rook logo (see DECISIONS). Internal ids still say kibitz.
+- Renamed to Brotboard with a pixel-art toast-rook logo (see DECISIONS). Internal ids renamed too.
 
 ## Performance and self-hosting (done)
 - First open 2.16 s → 1.62 s and 269 KB → 156 KB on a slowed phone profile; numbers and changes in DECISIONS.md.
@@ -179,3 +179,8 @@ tests (extension on the PC, phone after merge), then fix what they report.
 
 ## Brilliant fix (Dec 17, 6th)
 - A piece that "hangs" only by SEE but cannot be taken without losing more (the move attacked the taker's queen, etc.) no longer counts as a sacrifice. Screenshot games: Brilliant now 4 of 4 like chess.com (was 5). API games below 1500: 0.23 → 0.14 Brilliants per side. Great unchanged (already fewer than chess.com). Details in DECISIONS.md.
+
+## Rename and own server (Dec 19)
+- Every remaining "kibitz" name is now "brotboard" (storage, caches, extension zip and classes). Details in DECISIONS.md.
+- Cloudflare address removed; hosting moves to an own server, domain follows. The address is set only in `APP_URL` in `extension/core.js` (placeholder `https://APP-DOMAIN-HERE.example/`).
+- Open: put the real domain into `APP_URL` once it is live.

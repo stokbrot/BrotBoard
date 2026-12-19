@@ -66,12 +66,12 @@ server {
 }
 ```
 
-## Moving from workers.dev
+## Moving to a new address
 
 - **Stored data stays behind.** The browser keeps accounts, saved reviews, the puzzle rating
   and opening progress per address. On a new address the app starts empty.
-- The Chrome extension opens `https://kibitz.stokbrot.workers.dev/`: change `APP_URL` in
-  `extension/core.js` (and the address in its tests) to the new address.
+- The Chrome extension opens the address in `APP_URL` in `extension/core.js` (the only place it
+  is set; the tests read it from there). Put the new address there and rebuild.
 
 ## Size
 

@@ -4,12 +4,11 @@ Small decisions made without asking, newest last. Change any of them freely.
 
 ## Stage 1
 
-- **Name: "Kibitz".** Short, chess slang for commenting on a game. Icon: a 2×2 board tile with
-  a rising evaluation line (`public/icon.svg`, own artwork).
+- **Name:** a working name at first, later replaced by "Brotboard" (see Rename). First icon: a 2×2
+  board tile with a rising evaluation line (`public/icon.svg`, own artwork).
 - **`summary.jpg` is not in the repository** (the repo was empty). Stage 2's Summary screen
   will follow the textual description in SPEC.md; please add the image if you want it used.
-- **Repo name:** the GitHub repository is `Kabeltrassen-viewer`; the npm package is `chess-review`.
-  The name does not matter for Cloudflare Pages.
+- **Repo name:** the GitHub repository is `stokbrot/BrotBoard`; the npm package is `chess-review`.
 - **Toolchain versions (latest on 2026-12-16):** Vite 8, React 19, TypeScript 7, Vitest 5,
   Playwright 1.66, vite-plugin-pwa 2, chess.js 1.4, react-chessboard 5.12, stockfish 19.0.2.
   `npm audit` reports 4 moderate issues in workbox's build-time dependencies only (not shipped).
@@ -74,7 +73,7 @@ Small decisions made without asking, newest last. Change any of them freely.
   in `public/pieces/cburnett/`; attribution in `licenses/pieces-cburnett.md`. The board library's
   default pieces were not used because their origin is not documented.
 - **Sounds:** synthesised with the Web Audio API (move, capture, check); no sound files. Mute is
-  remembered (`kibitz.muted`).
+  remembered (`brotboard.muted`).
 - **Routes:** `#review` (start position) and `#review=<ply>`; opening the review pushes a history
   entry so Android's back gesture returns to the Summary; stepping only replaces the hash.
 - **Next key moment** covers mistake, miss, blunder, great and brilliant, and wraps around.
@@ -91,7 +90,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 
 - **No proxy Worker.** The API sends `access-control-allow-origin: *` on plain GETs; still to be
   confirmed from the phone via `#check`.
-- **Storage:** IndexedDB database `kibitz` (accounts, games, reports, meta). A stored report is used
+- **Storage:** IndexedDB database `brotboard` (accounts, games, reports, meta). A stored report is used
   only if finished, same `SCORING_VERSION` and same move count. Reports saved after pass 1 are
   analysed again when reopened (analysis cannot resume).
 - **Polling:** 20 s for 3 min, only after open / return to the app / manual refresh and only when
@@ -123,7 +122,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 - **What is sent:** the PGN if one is visible (`#pgn=`), else the canonical game link (`#game=`), in
   the URL fragment of the live app. If neither is found: one sentence telling the user to copy the
   PGN and use Paste.
-- **Distribution:** no Chrome Web Store. The build zips `extension/` into `/kibitz-extension.zip`
+- **Distribution:** no Chrome Web Store. The build zips `extension/` into `/brotboard-extension.zip`
   (own stored-zip writer, no dependency); the desktop Sharing page links it with three steps
   (unzip, Developer mode → Load unpacked, use).
 - The service worker now passes requests for files it did not precache (any path with an
@@ -141,12 +140,12 @@ Small decisions made without asking, newest last. Change any of them freely.
 - Kept: pass 2 changes numbers after the report is shown, without an indicator. The spec says
   "Update labels quietly". A reload during pass 2 re-analyses (analysis cannot resume).
 - Kept: unreviewed games show no accuracy in the list (chess.com's own accuracy is not shown
-  anywhere; Kibitz's numbers only). The ~70 ms flash after adding an account was left as is.
+  anywhere; Brotboard's numbers only). The ~70 ms flash after adding an account was left as is.
 
 ## User feedback round (sounds, badges, sharing others' games)
 
 - **Shared links of other players' games**: chess.com's share text names both players
-  ("A vs B - <link>"). When the link is not in the saved accounts, Kibitz searches those players'
+  ("A vs B - <link>"). When the link is not in the saved accounts, Brotboard searches those players'
   public monthly archives, one request at a time: current month, previous month, then older months
   from the documented `/games/archives` list, up to 8 months. If the first name is unknown (404) it
   tries the second. While waiting, every 20 s tick also checks the players' current month. A link
@@ -165,7 +164,7 @@ Small decisions made without asking, newest last. Change any of them freely.
   rating deviation ≤ 90, at most 8 moves (even length), rating 400–2799; per 50-point bucket at most 4,000
   puzzles (600–1799) or 2,500 (others), chosen by a stable id hash. Result: 153,683 puzzles in 332 chunk
   files of 500 (about 19 MB), committed. Chunks are loaded one at a time and kept in the Cache API
-  (`kibitz-train`), so visited chunks work offline. The service worker does not precache them (json is
+  (`brotboard-train`), so visited chunks work offline. The service worker does not precache them (json is
   not in its glob).
 - **Lichess file format**: the `.zst` is written in blocks, each preceded by a skippable frame holding the
   next frame's size. Node's stream decoder stops there, so the script cuts the blocks out itself.
@@ -190,7 +189,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 
 ## Rename: "Brotboard"
 - The app is now **Brotboard** (user's choice). Logo: a pixel-art toast rook with a cat face (48×48 grid, own drawing, `public/icon.svg`, PNGs via `scripts/make-icons.mjs`). Not chess.com art.
-- Only visible names changed. Internal names stay (`kibitz` IndexedDB, `kibitz.*` localStorage keys, `kibitz-*` caches, repo, workers.dev URL, `kibitz-extension.zip`) so nothing stored on the phone is lost and the deployment keeps working.
+- At first only visible names changed; the internal names followed later (see "Internal names and address").
 - Share sheet label: a web manifest has no separate label for the share target; Android shows the app name. `name` is now "Review in Brotboard" and `short_name` stays "Brotboard" (home screen). Whether the share sheet uses `name` or `short_name` depends on the Android version and could not be tested here.
 
 ## Performance and offline (after stage 8)
@@ -240,3 +239,8 @@ Small decisions made without asking, newest last. Change any of them freely.
 - Numbers. Screenshot games (18 sides): Brilliant ours 5 → 4, chess.com 4, now every side matches (game 006: 15. dxe5 dropped). 131 API games (cached pipeline evals): sides below 1500 0.23 → 0.14 Brilliants per side (43 → 26), 1500+ 30 → 18. Stockfish spot checks of 6 dropped ones: taking the "sacrificed" piece was bad for the taker in 5, the 6th was in a position already −7.
 - Great left as is: on the screenshot games we give fewer than chess.com (25 vs 30 known), below 1500 1.37 per side. No evidence it is too often.
 - Cost: the deeper check runs only when SEE alone would call the move a sacrifice; about +6 ms per move on desktop in pass-2 selection.
+
+## Internal names and address
+- All remaining old names are now `brotboard`: IndexedDB `brotboard`, localStorage `brotboard.lastPgn` / `brotboard.muted`, caches `brotboard-precache` / `brotboard-train`, history marker `brotboard-review`, `/brotboard-extension.zip`, extension global `BrotboardCore`, CSS classes `brotboard-*` and `data-brotboard`.
+- Stored data under the old names is not migrated: the app moves to its own domain and starts with empty storage there anyway.
+- Hosting moves from Cloudflare (workers.dev) to an own server; the domain follows. The app address is set in one place only, `APP_URL` in `extension/core.js`, as a placeholder (`https://APP-DOMAIN-HERE.example/`) until then. Tests read it from there.

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Chess game review app ("Brotboard", repo and URLs still say kibitz) for one person with two chess.com accounts.
+Chess game review app ("Brotboard") for one person with two chess.com accounts.
 The full specification is `SPEC.md`. **Read `PROGRESS.md` first in every session.**
 
 ## Commands
@@ -56,7 +56,7 @@ licenses/                    third-party licences (Stockfish GPL-3.0)
   browser check at 375 px and desktop, update `PROGRESS.md`, push, open a PR, tell the user
   in under 10 lines what to test. Do not start the next stage until the user says so.
 - The user only has an Android phone: never ask them to run commands. Ask only for what you
-  cannot do (Cloudflare settings, testing on the phone).
+  cannot do (server and domain settings, testing on the phone).
 - Record decisions in `DECISIONS.md`. Small commits. Fix failing tests, never skip them.
 - TypeScript strict. Keep all scoring thresholds in one config file (stage 2).
 - Engine: `stockfish` 19 **lite-single** only. Limit by nodes, not time. Scores from
@@ -64,7 +64,7 @@ licenses/                    third-party licences (Stockfish GPL-3.0)
 - chess.com API: requests one at a time; plain GETs with **no custom headers** (a CORS
   preflight is answered 403). Do not use undocumented endpoints or scrape review pages.
 - Never hardcode anything for the reference game. Never claim calibration matches without numbers.
-- No backend unless the stage 1 check proves one is needed. Never store Cloudflare credentials.
+- No backend unless the stage 1 check proves one is needed. Never store server credentials.
 - Own visual design; no chess.com logo, art, piece sets or sounds. Stockfish is GPL-3.0:
   keep its licence and the source link in the README.
 - Nothing beyond the spec: no settings page, bots, chat or statistics dashboard. Rated puzzles and the opening trainer only as in `PLAN-TRAINING.md`.
@@ -72,6 +72,7 @@ licenses/                    third-party licences (Stockfish GPL-3.0)
 
 ## Deployment
 
-Cloudflare Pages builds this repo: build `npm run build`, output `dist`, Node from
-`.node-version`. `main` is production; other branches/PRs get preview URLs.
+Own server, domain follows. `npm run build` writes static files to `dist` (Node from
+`.node-version`); `docs/SELF-HOSTING.md` is the guide. The app address is set only in
+`APP_URL` in `extension/core.js` (placeholder until the domain is live).
 `public/_headers` sets cache headers.

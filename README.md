@@ -3,12 +3,12 @@
 A personal app that reviews chess.com games like chess.com's Game Review, running Stockfish in
 the browser. Specification: [`SPEC.md`](SPEC.md). Status: [`PROGRESS.md`](PROGRESS.md).
 
-**Live: https://kibitz.stokbrot.workers.dev** (stage 6: phone and desktop). Enter a chess.com username
+**Address:** runs on my own server; the domain follows (stage 6: phone and desktop). Enter a chess.com username
 and the newest game is reviewed; tap a game in Games, paste a PGN, or share one to the app.
 Reviews are stored on the device and open offline. The check page (API access, engine speed) is at `/#check`.
 
 ### Install on Android
-1. Open the live URL in Chrome.
+1. Open the app's address in Chrome.
 2. Menu (⋮) → **Add to Home screen** / **Install app**.
 3. Open Brotboard from the home screen. It now appears in Android's share sheet: share a PGN or a
    chess.com game link from the chess.com app to Brotboard to review it.
@@ -18,8 +18,8 @@ page (no proxy needed); 10 positions in 7.3 s with 4 engines, which estimates ab
 fast pass of a 40-move game.
 
 ### Install on a computer (Chrome extension)
-1. Open the live URL in Chrome → account menu → **Set up sharing** → **Download the extension**
-   (or https://kibitz.stokbrot.workers.dev/kibitz-extension.zip) and unzip it.
+1. Open the app in Chrome → account menu → **Set up sharing** → **Download the extension**
+   (or `/brotboard-extension.zip` on the app's address) and unzip it.
 2. **chrome://extensions** → switch on **Developer mode** → **Load unpacked** → pick the folder.
 3. On a finished chess.com game, click **Review** (next to Game Review, in the Share dialog, or
    the floating button bottom-right). Brotboard opens in a new tab and starts the review.
@@ -85,13 +85,15 @@ npx tsx scripts/calibrate.ts --api --set winChance.kLow=0.003
 
 ## Deployment
 
-Cloudflare Pages, connected to this repository: build command `npm run build`, output folder
-`dist`. Pushing to `main` rebuilds and updates https://kibitz.stokbrot.workers.dev by itself; other
-branches get a preview link. The installed app updates on its next start (service worker with
-`autoUpdate`).
+Own server; the domain follows. The app is only static files (no server code): `npm run build`
+writes them to `dist`, and any web server can host them, see
+[docs/SELF-HOSTING.md](docs/SELF-HOSTING.md). The installed app updates on its next start
+(service worker with `autoUpdate`).
 
-The app is only static files (no server code), so any web server can host it:
-see [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
+**App address:** set in exactly one place, `APP_URL` in [`extension/core.js`](extension/core.js)
+(currently the placeholder `https://APP-DOMAIN-HERE.example/`). Only the browser extension needs
+it; the app itself works on any address. Enter the domain there once it is live; the tests read
+it from there too.
 
 ## Development
 
