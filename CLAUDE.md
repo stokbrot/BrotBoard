@@ -13,6 +13,7 @@ The full specification is `SPEC.md`. **Read `PROGRESS.md` first in every session
 | `npm test` | Vitest unit tests (`src/**/*.test.ts`) |
 | `npm run test:e2e` | Playwright, builds and serves `dist` on :4173 (`--trace off` is in the script) |
 | `node scripts/make-icons.mjs` | re-render PNG icons from `public/icon.svg` |
+| `node scripts/make-pieces.mjs` | redraw the piece set into `public/pieces/brot/` |
 | `npx tsx scripts/reference-check.ts` | reference game through the real app pipeline vs chess.com |
 | `npx tsx scripts/calibrate.ts [--pipeline]` | all calibration cases → `calibration/RESULTS.md` |
 | `npx tsx scripts/calibrate.ts --api [--extra] [--tune]` | API accuracy check (train/test, `--extra` adds the 81-game holdout) |

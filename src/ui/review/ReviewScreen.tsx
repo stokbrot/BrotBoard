@@ -15,6 +15,7 @@ import { BackIcon, BulbIcon, DeeperIcon, KeyMomentIcon, NextIcon, PrevIcon, Retr
 import { MoveList } from './MoveList';
 import { PlayerStrip } from './PlayerStrip';
 import { ReviewBoard, type BoardMove } from './ReviewBoard';
+import { CODES, pieceSrc } from './pieces';
 import {
   clockAt,
   displayRating,
@@ -57,7 +58,6 @@ type Mode =
   | { kind: 'explore'; basePly: number; line: LineMove[]; cursor: number };
 
 
-const PIECE_CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'];
 
 function isOver(fen: string): boolean {
   try {
@@ -87,7 +87,7 @@ export function ReviewScreen({ game, report, progress, analysing, orientation, i
   const clocks = useMemo(() => hasClocks(game), [game]);
 
   useEffect(() => {
-    for (const c of PIECE_CODES) new Image().src = `/pieces/cburnett/${c}.svg`;
+    for (const c of CODES) new Image().src = pieceSrc(c);
   }, []);
 
   useEffect(() => {

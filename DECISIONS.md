@@ -69,7 +69,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 
 ## Stage 3
 
-- **Pieces:** Lichess "cburnett" SVG set (Colin M.L. Burnett, GPLv2+ / CC BY-SA 3.0), unmodified,
+- **Pieces (replaced later, see "Board: own drag"):** Lichess "cburnett" SVG set (Colin M.L. Burnett, GPLv2+ / CC BY-SA 3.0), unmodified,
   in `public/pieces/cburnett/`; attribution in `licenses/pieces-cburnett.md`. The board library's
   default pieces were not used because their origin is not documented.
 - **Sounds:** synthesised with the Web Audio API (move, capture, check); no sound files. Mute is
@@ -244,3 +244,11 @@ Small decisions made without asking, newest last. Change any of them freely.
 - All remaining old names are now `brotboard`: IndexedDB `brotboard`, localStorage `brotboard.lastPgn` / `brotboard.muted`, caches `brotboard-precache` / `brotboard-train`, history marker `brotboard-review`, `/brotboard-extension.zip`, extension global `BrotboardCore`, CSS classes `brotboard-*` and `data-brotboard`.
 - Stored data under the old names is not migrated: the app moves to its own domain and starts with empty storage there anyway.
 - Hosting moves from Cloudflare (workers.dev) to an own server; the domain follows. The app address is set in one place only, `APP_URL` in `extension/core.js`, as a placeholder (`https://app-domain-here.example/`) until then. Tests read it from there.
+
+## Board: own drag, colours from the user's design
+- Dragging is no longer done by react-chessboard (its drag lost moves on quick taps and needed a remount workaround). `ReviewBoard` handles pointer events itself: on press the piece is lifted at once and centred under the pointer; it follows through a `transform` written once per animation frame, so no React render runs while it moves. The square under the pointer gets a light frame, the legal targets show from the press.
+- A move made by dragging is not animated (the piece is already there); tap-tap moves and moves from the move list still slide (170 ms). After a drop the lifted piece stays on its square for two frames until the board has redrawn, so the piece never flashes back to its start.
+- Release on the start square = a click (select; a second click deselects). Release elsewhere = snap back. Right click cancels a drag.
+- Colours taken from the friend's board screenshot: light `#ebecd0`, dark `#739552`, move highlight yellow at 50 % (gives `#f5f682` on light squares), softer target dots. Coordinates scale with the board. The pieces in that screenshot look almost the same as chess.com's own set, so they were not traced. Instead an own set "brot" in the same soft style (rounded shapes, gradient shading, dark grey instead of black): `scripts/make-pieces.mjs` draws all 12 from simple shapes into `public/pieces/brot/`. cburnett and its licence file were removed.
+- Extension test "nothing usable": URL change and click now run in one task. Before, a busy machine let the extension's 300 ms check remove the button first, and the click waited forever.
+- Cloudflare Workers Builds is still connected (Worker `brotboard`) until the own server is live. Its builds failed without a Wrangler config, so `wrangler.jsonc` now names the Worker and serves `dist` as static assets (checked with `wrangler deploy --dry-run`: 454 files, no server code).

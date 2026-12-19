@@ -92,10 +92,14 @@ test('nothing usable: one clear sentence instead of a broken review', async () =
   const ctx = await launch();
   const page = await ctx.newPage();
   await page.goto('https://www.chess.com/game/daily/987');
-  // Simulate chess.com changing its URLs after load: the floating button finds no game.
-  await page.evaluate(() => history.replaceState(null, '', '/something-else'));
+  await expect(page.locator('[data-brotboard="floating"]')).toBeVisible();
   const tabs = ctx.pages().length;
-  await page.locator('[data-brotboard="floating"]').click();
+  // Simulate chess.com changing its URLs after load: the floating button finds no game. Change and
+  // click in one task: the extension's next check (300 ms after any DOM change) removes the button.
+  await page.evaluate(() => {
+    history.replaceState(null, '', '/something-else');
+    document.querySelector<HTMLElement>('[data-brotboard="floating"]')!.click();
+  });
   await expect(page.locator('.brotboard-toast')).toContainText('no game found on this page');
   expect(ctx.pages()).toHaveLength(tabs);
   await ctx.close();

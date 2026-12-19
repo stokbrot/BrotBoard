@@ -1,9 +1,10 @@
 import { Chess, type Square } from 'chess.js';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Chessboard, type Arrow, type ChessboardOptions, type PieceDropHandlerArgs, type PieceHandlerArgs, type SquareHandlerArgs } from 'react-chessboard';
+import { createPortal } from 'react-dom';
+import { Chessboard, type Arrow, type ChessboardOptions, type SquareHandlerArgs } from 'react-chessboard';
 import type { Color, Label } from '../../shared/types';
 import { LabelIcon } from '../icons/LabelIcon';
-import { PIECES } from './pieces';
+import { PIECES, pieceSrc } from './pieces';
 
 export interface BoardMove {
   from: string;
@@ -31,10 +32,8 @@ const DARK: React.CSSProperties = { backgroundColor: 'var(--sq-dark)' };
 const BOARD_STYLE: React.CSSProperties = { borderRadius: 4, overflow: 'hidden', width: '100%', height: '100%', display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', position: 'relative' };
 const NOTATION_LIGHT: React.CSSProperties = { color: 'var(--sq-dark-ink)', fontWeight: 700 };
 const NOTATION_DARK: React.CSSProperties = { color: 'var(--sq-light-ink)', fontWeight: 700 };
-const ALPHA: React.CSSProperties = { position: 'absolute', zIndex: 3, pointerEvents: 'none', bottom: 1, right: 3, fontSize: 'clamp(8px, 2.4vw, 12px)', userSelect: 'none' };
-const NUMERIC: React.CSSProperties = { position: 'absolute', zIndex: 3, pointerEvents: 'none', top: 2, left: 3, fontSize: 'clamp(8px, 2.4vw, 12px)', userSelect: 'none' };
-const DROP: React.CSSProperties = { boxShadow: 'inset 0 0 0 3px var(--sq-drop)' };
-const GHOST: React.CSSProperties = { opacity: 0.35 };
+const ALPHA: React.CSSProperties = { position: 'absolute', zIndex: 3, pointerEvents: 'none', bottom: 1, right: 3, fontSize: 'max(9px, calc(var(--bs) * 0.02))', userSelect: 'none' };
+const NUMERIC: React.CSSProperties = { position: 'absolute', zIndex: 3, pointerEvents: 'none', top: 2, left: 3, fontSize: 'max(9px, calc(var(--bs) * 0.02))', userSelect: 'none' };
 const ARROW_OPTIONS = {
   colors: { default: '#f7a23b', shift: '#f7a23b', ctrl: '#f7a23b', alt: '#f7a23b', meta: '#f7a23b' },
   color: '#f7a23b',
@@ -83,49 +82,34 @@ function badgeClass(square: string, orientation: 'white' | 'black'): string {
   return `rv-badge${right ? ' at-right' : ''}${top ? ' at-top' : ''}`;
 }
 
+interface Drag {
+  pointerId: number;
+  from: string;
+  /** The piece was already selected before this press: releasing on it again deselects. */
+  wasSelected: boolean;
+  size: number;
+  x: number;
+  y: number;
+  frame: number;
+}
+
 export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMove, badge, arrowUci, tone = 'normal', interactive, onMove }: ReviewBoardProps) {
   const [selected, setSelected] = useState<string | null>(null);
-  const onMoveRef = useRef(onMove);
-  useEffect(() => {
-    onMoveRef.current = onMove;
-  }, [onMove]);
+  // A move made by dragging lands where the piece was dropped: the next position is not animated.
+  const droppedRef = useRef(false);
+  const [animate, setAnimate] = useState(true);
   // A new position clears any selection.
   const [prevFen, setPrevFen] = useState(fen);
   if (prevFen !== fen) {
     setPrevFen(fen);
     setSelected(null);
+    setAnimate(!droppedRef.current);
+    droppedRef.current = false;
   }
-
-  // react-chessboard loses a drag whose start and end come before it re-renders (a finger that
-  // moves a few pixels while tapping): its piece stays half transparent and every later tap is
-  // ignored. A drag that ended without a drop or a cancel is cleared by mounting the board again.
-  const dragging = useRef(false);
-  const [boardKey, setBoardKey] = useState(0);
+  const onMoveRef = useRef(onMove);
   useEffect(() => {
-    let timer = 0;
-    const end = () => {
-      if (!dragging.current) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (!dragging.current) return;
-        dragging.current = false;
-        setBoardKey((k) => k + 1);
-      }, 30);
-    };
-    const names = ['touchend', 'touchcancel', 'mouseup', 'pointerup', 'pointercancel'] as const;
-    for (const n of names) window.addEventListener(n, end);
-    return () => {
-      window.clearTimeout(timer);
-      for (const n of names) window.removeEventListener(n, end);
-    };
-  }, []);
-  // Targets are not shown while dragging: a re-render at drag start brings back the lost drag above.
-  const onPieceDrag = useCallback(() => {
-    dragging.current = true;
-  }, []);
-  const onPieceDragCancel = useCallback(() => {
-    dragging.current = false;
-  }, []);
+    onMoveRef.current = onMove;
+  }, [onMove]);
 
   const moves = useMemo(() => (selected ? legalMoves(fen, selected) : []), [fen, selected]);
   const targets = useMemo(() => moves.map((m) => m.to), [moves]);
@@ -139,31 +123,163 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
     [fen],
   );
 
-  const canDragPiece = useCallback(({ piece }: PieceHandlerArgs) => interactive && piece.pieceType[0] === toMove(fen), [interactive, fen]);
+  // Own drag: the piece follows the pointer through a transform written once per frame, so no
+  // React render runs while it moves. The board library only draws pieces and animates moves.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLImageElement>(null);
+  const hoverRef = useRef<HTMLDivElement>(null);
+  const liftRef = useRef<HTMLStyleElement>(null);
+  const dragRef = useRef<Drag | null>(null);
 
-  const onPieceDrop = useCallback(
-    ({ sourceSquare, targetSquare }: PieceDropHandlerArgs): boolean => {
-      dragging.current = false;
-      setSelected(null);
-      if (!interactive || !targetSquare || sourceSquare === targetSquare) return false;
-      return tryMove(sourceSquare, targetSquare);
+  const squareAt = useCallback(
+    (clientX: number, clientY: number): string | null => {
+      const r = boardRef.current?.getBoundingClientRect();
+      if (!r) return null;
+      const size = r.width / 8;
+      const col = Math.floor((clientX - r.left) / size);
+      const row = Math.floor((clientY - r.top) / size);
+      if (col < 0 || col > 7 || row < 0 || row > 7) return null;
+      const file = orientation === 'white' ? col : 7 - col;
+      const rank = orientation === 'white' ? 8 - row : row + 1;
+      return `${'abcdefgh'[file]}${rank}`;
     },
-    [interactive, tryMove],
+    [orientation],
   );
 
-  const onSquareClick = useCallback(
-    ({ piece, square }: SquareHandlerArgs) => {
+  const squareOrigin = useCallback(
+    (square: string): { x: number; y: number; size: number } | null => {
+      const r = boardRef.current?.getBoundingClientRect();
+      if (!r) return null;
+      const size = r.width / 8;
+      const file = square.charCodeAt(0) - 97;
+      const rank = Number(square[1]);
+      const col = orientation === 'white' ? file : 7 - file;
+      const row = orientation === 'white' ? 8 - rank : rank - 1;
+      return { x: col * size, y: row * size, size };
+    },
+    [orientation],
+  );
+
+  const paint = useCallback(() => {
+    const d = dragRef.current;
+    if (!d) return;
+    d.frame = 0;
+    const ghost = ghostRef.current;
+    if (ghost) ghost.style.transform = `translate3d(${d.x - d.size / 2}px, ${d.y - d.size / 2}px, 0)`;
+    const hover = hoverRef.current;
+    const sq = squareAt(d.x, d.y);
+    const o = sq ? squareOrigin(sq) : null;
+    if (hover) {
+      if (o) {
+        hover.style.transform = `translate(${o.x}px, ${o.y}px)`;
+        hover.style.width = hover.style.height = `${o.size}px`;
+        hover.style.display = 'block';
+      } else hover.style.display = 'none';
+    }
+  }, [squareAt, squareOrigin]);
+
+  /** Ends the drag; `keepGhost` leaves the piece on its drop square until the board has redrawn. */
+  const endDrag = useCallback((keepGhost: boolean) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (d?.frame) cancelAnimationFrame(d.frame);
+    if (hoverRef.current) hoverRef.current.style.display = 'none';
+    boardRef.current?.classList.remove('is-dragging');
+    const clear = () => {
+      if (dragRef.current) return;
+      if (ghostRef.current) ghostRef.current.style.display = 'none';
+      if (liftRef.current) liftRef.current.textContent = '';
+    };
+    if (keepGhost) requestAnimationFrame(() => requestAnimationFrame(clear));
+    else clear();
+  }, []);
+
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
       if (!interactive) return;
-      if (selected && selected !== square && targets.includes(square)) {
-        setSelected(null);
-        tryMove(selected, square);
+      if (e.button !== 0) {
+        if (dragRef.current) endDrag(false);
         return;
       }
-      if (piece && piece.pieceType[0] === toMove(fen) && square !== selected) setSelected(square);
-      else setSelected(null);
+      if (dragRef.current) return;
+      const sq = squareAt(e.clientX, e.clientY);
+      if (!sq) return;
+      e.preventDefault();
+      // Tap-tap: a press on a legal target of the selected piece makes the move (animated).
+      if (selected && selected !== sq && targets.includes(sq)) {
+        setSelected(null);
+        tryMove(selected, sq);
+        return;
+      }
+      let piece: { color: string; type: string } | undefined;
+      try {
+        piece = new Chess(fen).get(sq as Square) || undefined;
+      } catch {
+        piece = undefined;
+      }
+      if (!piece || piece.color !== toMove(fen)) {
+        setSelected(null);
+        return;
+      }
+      const o = squareOrigin(sq);
+      const ghost = ghostRef.current;
+      if (!o || !ghost) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = { pointerId: e.pointerId, from: sq, wasSelected: selected === sq, size: o.size, x: e.clientX, y: e.clientY, frame: 0 };
+      ghost.src = pieceSrc(`${piece.color}${piece.type.toUpperCase()}`);
+      ghost.style.width = ghost.style.height = `${o.size}px`;
+      ghost.style.display = 'block';
+      if (liftRef.current) liftRef.current.textContent = `.rv-board [data-square="${sq}"] [data-piece] { opacity: 0 !important; }`;
+      boardRef.current?.classList.add('is-dragging');
+      paint();
+      if (selected !== sq) setSelected(sq);
     },
-    [interactive, selected, targets, tryMove, fen],
+    [interactive, squareAt, squareOrigin, selected, targets, tryMove, fen, paint, endDrag],
   );
+
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current;
+      if (!d || e.pointerId !== d.pointerId) return;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      if (!d.frame) d.frame = requestAnimationFrame(paint);
+    },
+    [paint],
+  );
+
+  const onPointerUp = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current;
+      if (!d || e.pointerId !== d.pointerId) return;
+      const to = squareAt(e.clientX, e.clientY);
+      if (to && to !== d.from && legalTargets(fen, d.from).includes(to)) {
+        const o = squareOrigin(to);
+        const r = boardRef.current?.getBoundingClientRect();
+        if (o && r && ghostRef.current) ghostRef.current.style.transform = `translate3d(${r.left + o.x}px, ${r.top + o.y}px, 0)`;
+        droppedRef.current = true;
+        endDrag(true);
+        setSelected(null);
+        tryMove(d.from, to);
+        return;
+      }
+      endDrag(false);
+      // Released where it started: a click. A second click on the selected piece deselects it.
+      if (to === d.from) {
+        if (d.wasSelected) setSelected(null);
+      } else setSelected(null);
+    },
+    [squareAt, squareOrigin, fen, endDrag, tryMove],
+  );
+
+  const onPointerCancel = useCallback(() => {
+    if (dragRef.current) endDrag(false);
+  }, [endDrag]);
+
+  // A position that changes mid-drag (e.g. the opponent's reply) drops the drag.
+  useEffect(() => {
+    if (dragRef.current) endDrag(false);
+  }, [fen, endDrag]);
 
   const squareRenderer = useCallback(
     ({ square, children }: SquareHandlerArgs & { children?: React.ReactNode }) => {
@@ -204,29 +320,20 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
       darkSquareNotationStyle: NOTATION_DARK,
       alphaNotationStyle: ALPHA,
       numericNotationStyle: NUMERIC,
-      dropSquareStyle: DROP,
-      draggingPieceGhostStyle: GHOST,
       animationDurationInMs: 170,
-      allowDragging: interactive,
-      allowDragOffBoard: false,
-      dragActivationDistance: 4,
+      showAnimations: animate,
+      allowDragging: false,
       allowDrawingArrows: false,
       arrows,
       arrowOptions: ARROW_OPTIONS,
       clearArrowsOnPositionChange: false,
-      canDragPiece,
-      onPieceDrag,
-      onPieceDragCancel,
-      onPieceDrop,
-      onSquareClick,
       squareRenderer,
     }),
-    [fen, orientation, interactive, arrows, canDragPiece, onPieceDrag, onPieceDragCancel, onPieceDrop, onSquareClick, squareRenderer],
+    [fen, orientation, animate, arrows, squareRenderer],
   );
 
-  // The drag library makes every piece a Tab stop. Moves are stepped with the move list and the
+  // The board library makes every piece a Tab stop. Moves are stepped with the move list and the
   // arrow keys, so the board's pieces are taken out of the Tab order.
-  const boardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = boardRef.current;
     if (!el) return;
@@ -238,8 +345,22 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
   }, []);
 
   return (
-    <div className="rv-board" data-testid="board" data-fen={fen} ref={boardRef}>
-      <Chessboard key={boardKey} options={options} />
+    <div
+      className={`rv-board${interactive ? ' is-interactive' : ''}`}
+      data-testid="board"
+      data-fen={fen}
+      data-turn={toMove(fen)}
+      ref={boardRef}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onLostPointerCapture={onPointerCancel}
+    >
+      <style ref={liftRef} />
+      <Chessboard options={options} />
+      <div className="rv-hover" ref={hoverRef} aria-hidden="true" />
+      {createPortal(<img className="rv-ghost" ref={ghostRef} alt="" draggable={false} aria-hidden="true" />, document.body)}
     </div>
   );
 });
