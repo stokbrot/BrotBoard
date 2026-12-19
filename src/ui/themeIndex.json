@@ -1,0 +1,44 @@
+{
+  "pieces": [
+    {
+      "id": "brot",
+      "name": "Brot"
+    },
+    {
+      "id": "classic",
+      "name": "Classic"
+    }
+  ],
+  "boards": [
+    {
+      "id": "blue",
+      "name": "Blue",
+      "light": "#dee3e6",
+      "dark": "#8ca2ad"
+    },
+    {
+      "id": "brown",
+      "name": "Brown",
+      "light": "#f0d9b5",
+      "dark": "#b58863"
+    },
+    {
+      "id": "green",
+      "name": "Green",
+      "light": "#ebecd0",
+      "dark": "#739552"
+    },
+    {
+      "id": "sand",
+      "name": "Sand",
+      "light": "#f3e7cf",
+      "dark": "#c9a56f"
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "light": "#d9dde3",
+      "dark": "#6f7b8b"
+    }
+  ]
+}
