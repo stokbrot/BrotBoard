@@ -40,14 +40,7 @@ const o: OpeningSource = {
       weight: 15,
       moves: `e4 d5 exd5 Qxd5 Nf3 {Develops without hitting the queen.} Nf6 {Develops and eyes the centre.}
         d4 Bg4 {Pins the knight on f3 and develops the bishop.}
-        Be2 e6 {Opens the f8 bishop.} O-O Nc6 {Pressure on d4.}`,
-    },
-    {
-      kind: 'side',
-      name: '3.Be2 (quiet)',
-      weight: 5,
-      moves: `e4 d5 exd5 Qxd5 Be2 {A quiet move to avoid ...Qxg2 ideas.} Nf6 d4 Bg4 {Same idea as against 3.Nf3.}
-        Nf3 e6 O-O Nc6`,
+        Be2 Nc6 {Pressure on d4; ...e6 comes next.} O-O e6 {Opens the f8 bishop and covers d5.}`,
     },
     {
       kind: 'side',
@@ -75,6 +68,27 @@ const o: OpeningSource = {
       weight: 8,
       moves: `e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6 Nb5 {The knight jumps with a discovered attack on the queen. After ...cxb5? Bxb5+ Nbd7 Bxa5 wins the queen.}
         Qd8 {Safe retreat. Do not take the knight with ...cxb5.} Nc7+ {A threat of a fork} Qxc7 {The queen wins the knight. Black is better.}`,
+    },
+    {
+      kind: 'punish',
+      name: '3.Be2? drops a pawn',
+      weight: 5,
+      moves: `e4 d5 exd5 Qxd5 Be2 {Quiet, but it leaves g2 loose.} Qxg2 {The pawn is free and the queen hits the rook on h1 as well.} Bf3 Qg6 {The queen steps back safely; I am a pawn up.}
+        Bxb7 {Greedy: the bishop takes a pawn but is lost.} Bxb7 {The bishop on c8 simply takes it and the rook on h1 is still attacked.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Bishop sacrifice on e6',
+      weight: 6,
+      moves: `e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Ne5 {Attacks f7 and threatens Bxe6 ideas.} e6 {Blocks the bishop's diagonal and covers f7.}
+        Bxe6 {Looks like a pawn grab, but it just gives a bishop for a pawn.} Bxe6 {Free piece for me.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Knight sacrifice on f7',
+      weight: 5,
+      moves: `e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5 Bd2 e6 Ne5 {Threatens Nxf7 forking the queen and rook.} Nbd7 {Challenges the knight and guards f6 and e5.}
+        Nxf7 {This loses: White has no follow-up.} Kxf7 {The king takes safely, and I am a piece up.}`,
     },
   ],
 };

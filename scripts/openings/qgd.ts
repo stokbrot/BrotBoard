@@ -70,6 +70,20 @@ const o: OpeningSource = {
       moves:
         'd4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Nbd7 Nxd5 {Looks like a free pawn, but the knight on f6 only blocks the pin.} Nxd5 {Let the queen go.} Bxd8 Bb4+ {The point: a check that also wins the queen back.} Qd2 Bxd2+ Kxd2 Kxd8 {You end a piece up.}',
     },
+    {
+      kind: 'trap',
+      name: 'Orthodox: grabbing on d5',
+      weight: 8,
+      moves:
+        'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6 Nxd5 {Looks like a free pawn, but my knight on f6 only stands in front of the bishop on e7.} Nxd5 {Takes the knight; if the bishop takes e7, my knight recaptures.} Bxe7 Nxe7 {The knight on d5 takes back, and I am a piece up.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Exchange: Nxd5 grab',
+      weight: 8,
+      moves:
+        'd4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Nbd7 e3 Be7 Bd3 c6 Qc2 O-O Nge2 Re8 Nxd5 {Wins a pawn, it seems.} Nxd5 {Takes the knight; the bishop on g5 now hangs a piece if it takes e7.} Bxe7 Rxe7 {The rook takes back, and I am a piece up.}',
+    },
   ],
 };
 

@@ -19,7 +19,7 @@ const o: OpeningSource = {
       name: 'King\'s Indian Attack',
       weight: 45,
       moves:
-        '1.Nf3 d5 {Takes the centre at once. A solid answer to every flank opening.} 2.g3 Nf6 {Develops and watches e4.} 3.Bg2 e6 {Opens the bishop on c8 for later and prepares ...Be7.} 4.O-O Be7 {Quick, safe development.} 5.d3 O-O {King safe. White cannot easily attack now.} 6.Nbd2 c5 {Grabs space on the queenside. Your pawns on d5 and c5 are a strong duo.} 7.e4 Nc6 {Adds pressure on d4 and e5. Do not hurry to take on e4.} 8.c3 e5 {Builds the centre, like a reversed Philidor. Your bishops and knights have good squares.} 9.Re1 Re8 {Supports e5 and waits. White has nothing sharp here.}',
+        '1.Nf3 d5 {Takes the centre at once. A solid answer to every flank opening.} 2.g3 Nf6 {Develops and watches e4.} 3.Bg2 e6 {Opens the bishop on c8 for later and prepares ...Be7.} 4.O-O Be7 {Quick, safe development.} 5.d3 O-O {King safe. White cannot easily attack now.} 6.Nbd2 c5 {Grabs space on the queenside. Your pawns on d5 and c5 are a strong duo.} 7.e4 Nc6 {Adds pressure on d4 and e5. Do not hurry to take on e4.} 8.c3 e5 {Builds the centre, like a reversed Philidor. Your bishops and knights have good squares.} 9.Re1 d4 {Gains space and blocks the long diagonal for the g2-bishop; the knight on d2 has few good squares.} 10.Nc4 Qc7 {Supports e5 and c5, and keeps an eye on the c4 knight.}',
     },
     {
       kind: 'main',
@@ -33,7 +33,7 @@ const o: OpeningSource = {
       name: 'Réti with 3.Nc3',
       weight: 8,
       moves:
-        '1.Nf3 d5 2.c4 e6 3.Nc3 Nf6 4.cxd5 exd5 {Recaptures with the e-pawn. You get a healthy centre pawn on d5.} 5.d4 Be7 6.Bf4 O-O 7.e3 Bf5 {Develops the bad bishop outside the pawns, before closing the c8-h3 diagonal.} 8.Bd3 Bxd3 9.Qxd3 c6 {A solid wall. You are ready for ...Nbd7 and a minority attack.}',
+        '1.Nf3 d5 2.c4 e6 3.Nc3 d4 {The knight on c3 blocks its own c-pawn, so ...d4 gains space with tempo.} 4.Ne4 Nc6 {Develops and adds to the pressure on d4; the knight on e4 has no future.} 5.d3 e5 {Takes the centre and supports d4. I have more space.}',
     },
     {
       kind: 'side',

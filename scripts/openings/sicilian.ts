@@ -40,21 +40,22 @@ const o: OpeningSource = {
       name: 'Open Sicilian: 6.Bg5',
       weight: 10,
       moves:
-        'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 {White pins and pressures the knight.} e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7 g4 b5 Bxf6 Nxf6 g5 Nd7 f5 Ne5 {The knight lands on e5; Black is fine.}',
+        'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 {White pins and pressures the knight.} e6 f4 Be7 Qf3 Qc7 O-O-O Nbd7 g4 b5 Bxf6 Nxf6 g5 Nd7 f5 Bxg5+ {The bishop takes the pawn with check; the g5-pawn was loose, and Black is fine.}',
     },
     {
       kind: 'main',
       name: 'Smith-Morra Gambit',
       weight: 8,
       moves:
-        'e4 c5 d4 cxd4 c3 {The Smith-Morra: a pawn for fast development.} dxc3 Nxc3 Nc6 Nf3 e6 {Solid. Opens the bishop and covers d5.} Bc4 Qc7 {Covers the c-file and eyes h2.} O-O Nf6 Qe2 Ng4 {Threatens ...Nd4 and ...Qxh2. Check White tricks.}',
+        `e4 c5 d4 cxd4 c3 {The Smith-Morra: a pawn for fast development.} dxc3 Nxc3 Nc6 Nf3 e6 {Solid. Opens the bishop and covers d5.} Bc4 a6 {Stops Nb5 and Bb5 and prepares ...b5 to hit the bishop.} O-O Nge7 {Keeps the f-pawn free and heads for g6.}
+        Qe2 Ng6 Rd1 Be7 {Solid. I give back the pawn at the right time and keep a healthy position.}`,
     },
     {
       kind: 'side',
       name: 'Smith-Morra: quiet 8.Bg5',
       weight: 4,
       moves:
-        'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Bg5 Be7 Qe2 O-O {Castle. Black is solid and a pawn up.}',
+        'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 a6 O-O Nge7 Bg5 f6 {Kicks the bishop away; my king stays safe in the centre for now.} Be3 b5 {Hit the bishop and gain space on the queenside.}',
     },
     {
       kind: 'side',
@@ -86,17 +87,10 @@ const o: OpeningSource = {
     },
     {
       kind: 'trap',
-      name: 'Siberian Trap',
-      weight: 15,
+      name: 'Nf5? d5!',
+      weight: 8,
       moves:
-        'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 {Threatens ...Nd4 and ...Qxh2.} h3 {A natural move to chase the knight.} Nd4! {The knight hits the queen and eyes h2.} Nxd4 {If White takes the knight Qh2 is mate.} Qh2#',
-    },
-    {
-      kind: 'trap',
-      name: 'Siberian Trap: hxg4',
-      weight: 10,
-      moves:
-        'e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4 {Greedy: White takes the knight.} Nxe2+ {Black wins the queen.} Nxe2 Qxc4 {Black wins a bishop too.}',
+        'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nf5 {Looks active, but the knight is only loosely supported.} d5 {Strikes the centre; if White takes, the knight on f5 falls.} exd5 {This loses a piece.} Bxf5 {The bishop takes the knight and I am far ahead.}',
     },
   ],
 };
