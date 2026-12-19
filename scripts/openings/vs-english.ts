@@ -47,7 +47,7 @@ const o: OpeningSource = {
       name: '2.Nf3 e4',
       weight: 8,
       moves:
-        'c4 e5 Nf3 e4 {The knight has no good square. The pawn gains time.} Nd4 Nf6 Nc3 Bc5 {Attacks the knight on d4.} Nb3 Bb6 {The bishop retreats safely and still points at f2.} d3 exd3 exd3 O-O',
+        'c4 e5 Nf3 e4 {The knight has no good square. The pawn gains time.} Nd4 Nf6 {Develops and attacks nothing yet, but ...Bb4 and ...Nc6 will hit the knight.} Nc3 Bb4 {Pins the c3 knight, which guards the d4 knight.} g3 Nc6 {Attacks the knight on d4.} Nc2 Bxc3 {Takes the defender of the centre.} bxc3 d5 {Opens the centre; Black is fully equal.}',
     },
     {
       kind: 'side',
@@ -69,6 +69,13 @@ const o: OpeningSource = {
       weight: 5,
       moves:
         'c4 e5 b3 Nc6 {Defends e5 against the long diagonal bishop.} Bb2 d6 e3 Nf6 Nf3 Be7 Be2 O-O',
+    },
+    {
+      kind: 'punish',
+      name: 'Nxe5 after the d5 exchange',
+      weight: 6,
+      moves:
+        'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5 Nxe5 {White grabs a pawn, but the pieces are loose.} Nxe5 {Takes the knight first.} Nxd5 {White takes back.} Qxd5 {The queen attacks the rook on h1 and the knight on e5 along open lines.} d4 {White hits the knight but forgets the rook.} Qxh1 {Wins the rook; the queen is safe for now.}',
     },
     {
       kind: 'punish',

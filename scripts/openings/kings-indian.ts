@@ -71,7 +71,7 @@ const o: OpeningSource = {
         'd4 Nf6 Bg5 Ne4 {Attack the bishop at once.} Bf4 d5 {Take the centre.} e3 c5 Bd3 Nc6 {Pressure on d4.}',
     },
     {
-      kind: 'avoid',
+      kind: 'side',
       name: 'Exchange on e5: the pin on f6',
       weight: 10,
       moves:
