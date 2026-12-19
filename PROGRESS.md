@@ -181,6 +181,6 @@ tests (extension on the PC, phone after merge), then fix what they report.
 - A piece that "hangs" only by SEE but cannot be taken without losing more (the move attacked the taker's queen, etc.) no longer counts as a sacrifice. Screenshot games: Brilliant now 4 of 4 like chess.com (was 5). API games below 1500: 0.23 → 0.14 Brilliants per side. Great unchanged (already fewer than chess.com). Details in DECISIONS.md.
 
 ## Rename and own server (Dec 19)
-- Every remaining "kibitz" name is now "brotboard" (storage, caches, extension zip and classes). Details in DECISIONS.md.
+- Every remaining old internal name is now "brotboard" (storage, caches, extension zip and classes). Details in DECISIONS.md.
 - Cloudflare address removed; hosting moves to an own server, domain follows. The address is set only in `APP_URL` in `extension/core.js` (placeholder `https://app-domain-here.example/`).
 - Open: put the real domain into `APP_URL` once it is live.
