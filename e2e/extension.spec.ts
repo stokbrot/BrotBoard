@@ -25,7 +25,8 @@ const PAGES: Record<string, string> = {
 async function launch(): Promise<BrowserContext> {
   const exe = existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
   const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'kbz-ext-')), {
-    ...(exe ? { executablePath: exe } : {}),
+    // Full Chromium: the headless shell Playwright picks by default cannot load extensions.
+    ...(exe ? { executablePath: exe } : { channel: 'chromium' }),
     headless: true,
     args: ['--headless=new', `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
   });
@@ -53,7 +54,7 @@ test('game-over screen: Review next to Game Review opens the game link', async (
   await expect(btn).toHaveText('Review');
   await expect(page.locator('[data-brotboard="floating"]')).toHaveCount(0);
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
-  await opened.waitForLoadState();
+  await opened.waitForURL(`${APP}**`);
   expect(opened.url().startsWith(APP)).toBe(true);
   expect(opened.url()).not.toContain('?');
   expect(fragmentOf(opened.url())).toEqual({ kind: 'game', text: 'https://www.chess.com/game/live/123456' });
@@ -67,7 +68,7 @@ test('share dialog: Review sends the whole PGN in the fragment', async () => {
   const btn = page.locator('[role=dialog] [data-brotboard="share"]');
   await expect(btn).toBeVisible();
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
-  await opened.waitForLoadState();
+  await opened.waitForURL(`${APP}**`);
   expect(fragmentOf(opened.url())).toEqual({ kind: 'pgn', text: REFERENCE_PGN.trim() });
   await ctx.close();
 });
@@ -79,7 +80,7 @@ test('unknown layout: floating button still works; no button off game pages', as
   const btn = page.locator('[data-brotboard="floating"]');
   await expect(btn).toBeVisible();
   const [opened] = await Promise.all([ctx.waitForEvent('page'), btn.click()]);
-  await opened.waitForLoadState();
+  await opened.waitForURL(`${APP}**`);
   expect(fragmentOf(opened.url())).toEqual({ kind: 'game', text: 'https://www.chess.com/game/daily/987' });
   await page.goto('https://www.chess.com/home');
   await page.waitForTimeout(800);
