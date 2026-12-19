@@ -184,3 +184,7 @@ tests (extension on the PC, phone after merge), then fix what they report.
 - Every remaining old internal name is now "brotboard" (storage, caches, extension zip and classes). Details in DECISIONS.md.
 - Cloudflare address removed; hosting moves to an own server, domain follows. The address is set only in `APP_URL` in `extension/core.js` (placeholder `https://app-domain-here.example/`).
 - Open: put the real domain into `APP_URL` once it is live.
+
+## Smooth board drag (Dec 19)
+- Own pointer drag in `ReviewBoard`: piece centred under the pointer from the first press, moved per frame without React renders, no slide animation after a drop, hover frame on the target square. Board colours from the friend's design. Details in DECISIONS.md.
+- Open: the user tries it on the PC and phone. The friend's piece set needs its image files (12 SVGs or PNGs) before it can be used.
