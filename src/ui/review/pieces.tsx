@@ -1,10 +1,10 @@
 import type { PieceRenderObject } from 'react-chessboard';
 
-/** The cburnett set (Colin M.L. Burnett, GPLv2+ / CC BY-SA 3.0), see licenses/pieces-cburnett.md. */
-const CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'] as const;
+/** The "brot" set: own artwork, drawn by scripts/make-pieces.mjs. */
+export const CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'] as const;
 
 /** Image of a piece, e.g. "wN". */
-export const pieceSrc = (code: string): string => `/pieces/cburnett/${code}.svg`;
+export const pieceSrc = (code: string): string => `/pieces/brot/${code}.svg`;
 
 export const PIECES: PieceRenderObject = Object.fromEntries(
   CODES.map((code) => [
