@@ -4,7 +4,7 @@ import { PRIMARY_LABELS, SECONDARY_LABELS } from '../shared/types';
 import { AppHeader, type HeaderNav } from './AppHeader';
 import { Avatar } from './Avatar';
 import { LabelIcon } from './icons/LabelIcon';
-import { ChevronIcon, CrownIcon, PlayIcon } from './icons/UiIcons';
+import { ChevronIcon } from './icons/UiIcons';
 import { LABEL_NAMES, labelPlural, SIDE_NAMES } from './labels';
 
 export interface SummaryScreenProps {
@@ -72,7 +72,7 @@ export function SummaryScreen({ game, report, progress, analysing, problem, avat
               <span className="sum-name" role="rowheader">{LABEL_NAMES[label]}</span>
               <Count label={label} side="white" n={report ? report.white.counts[label] : null} onOpen={onOpenLabel} />
               <span className="sum-icon" role="presentation">
-                <LabelIcon label={label} size={28} />
+                <LabelIcon label={label} size={30} />
               </span>
               <Count label={label} side="black" n={report ? report.black.counts[label] : null} onOpen={onOpenLabel} />
             </div>
@@ -108,9 +108,8 @@ export function SummaryScreen({ game, report, progress, analysing, problem, avat
               {problem}
             </p>
           )}
-          <button type="button" className="kz-btn kz-btn-primary kz-btn-hero" onClick={onStartReview} data-testid="start-review">
-            <PlayIcon size={16} />
-            Start review
+          <button type="button" className="kz-btn kz-btn-primary kz-btn-hero sum-start" onClick={onStartReview} data-testid="start-review">
+            Start Review
           </button>
         </div>
       </main>
@@ -120,21 +119,21 @@ export function SummaryScreen({ game, report, progress, analysing, problem, avat
 
 function Player({ side, info, url, winner }: { side: Color; info: PlayerInfo; url: string | undefined; winner: boolean }) {
   return (
-    <div className={`sum-player${winner ? ' is-winner' : ''}`} role="cell" data-testid={`player-${side}`} data-winner={winner ? 'true' : 'false'}>
+    <div
+      className={`sum-player sum-player-${side}${winner ? ' is-winner' : ''}`}
+      role="cell"
+      data-testid={`player-${side}`}
+      data-winner={winner ? 'true' : 'false'}
+      title={info.rating ? `${info.username} (${info.rating})` : info.username}
+    >
+      {/* Only the picture is shown (a green frame marks the winner); name and rating stay for screen readers and as a tooltip. */}
       <span className="sum-avatar">
-        <Avatar name={info.username} side={side} url={url} size={42} />
-        {winner && (
-          <span className="sum-crown" title="Winner">
-            <CrownIcon size={12} />
-          </span>
-        )}
+        <Avatar name={info.username} side={side} url={url} size={72} />
       </span>
-      <span className="sum-player-name" title={info.username}>
+      <span className="visually-hidden">
         {info.username}
-      </span>
-      <span className="sum-player-rating">
-        {info.rating ?? ' '}
-        {winner && <span className="visually-hidden"> · winner</span>}
+        {info.rating ? ` ${info.rating}` : ''}
+        {winner ? ' · winner' : ''}
       </span>
     </div>
   );
@@ -169,7 +168,7 @@ function Count({ label, side, n, onOpen }: { label: Label; side: Color; n: numbe
       <button
         type="button"
         className={`sum-count${n === 0 ? ' is-zero' : ''}`}
-        style={{ color: n === 0 ? undefined : `var(--l-${label})` }}
+        style={{ color: `var(--l-${label})` }}
         disabled={n === 0}
         onClick={() => onOpen(label, side)}
         aria-label={`${SIDE_NAMES[side]}: ${n} ${labelPlural(label, n)}`}

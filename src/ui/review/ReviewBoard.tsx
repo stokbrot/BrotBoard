@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import { Chessboard, type Arrow, type ChessboardOptions, type SquareHandlerArgs } from 'react-chessboard';
 import type { Color, Label } from '../../shared/types';
 import { LabelIcon } from '../icons/LabelIcon';
-import { PIECES, pieceSrc } from './pieces';
+import { boardUrl, pieceUrl, useTheme } from '../theme';
+import { piecesFor } from './pieces';
 
 export interface BoardMove {
   from: string;
@@ -27,8 +28,9 @@ export interface ReviewBoardProps {
   onMove(move: BoardMove): void;
 }
 
-const LIGHT: React.CSSProperties = { backgroundColor: 'var(--sq-light)' };
-const DARK: React.CSSProperties = { backgroundColor: 'var(--sq-dark)' };
+// Squares are transparent: the picked board image lies under them (on .rv-board).
+const LIGHT: React.CSSProperties = { backgroundColor: 'transparent' };
+const DARK: React.CSSProperties = { backgroundColor: 'transparent' };
 const BOARD_STYLE: React.CSSProperties = { borderRadius: 4, overflow: 'hidden', width: '100%', height: '100%', display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', position: 'relative' };
 const NOTATION_LIGHT: React.CSSProperties = { color: 'var(--sq-dark-ink)', fontWeight: 700 };
 const NOTATION_DARK: React.CSSProperties = { color: 'var(--sq-light-ink)', fontWeight: 700 };
@@ -94,6 +96,7 @@ interface Drag {
 }
 
 export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMove, badge, arrowUci, tone = 'normal', interactive, onMove }: ReviewBoardProps) {
+  const theme = useTheme();
   const [selected, setSelected] = useState<string | null>(null);
   // A move made by dragging lands where the piece was dropped: the next position is not animated.
   const droppedRef = useRef(false);
@@ -226,7 +229,7 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
       if (!o || !ghost) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       dragRef.current = { pointerId: e.pointerId, from: sq, wasSelected: selected === sq, size: o.size, x: e.clientX, y: e.clientY, frame: 0 };
-      ghost.src = pieceSrc(`${piece.color}${piece.type.toUpperCase()}`);
+      ghost.src = pieceUrl(theme.pieces.id, `${piece.color}${piece.type.toUpperCase()}`);
       ghost.style.width = ghost.style.height = `${o.size}px`;
       ghost.style.display = 'block';
       if (liftRef.current) liftRef.current.textContent = `.rv-board [data-square="${sq}"] [data-piece] { opacity: 0 !important; }`;
@@ -234,7 +237,7 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
       paint();
       if (selected !== sq) setSelected(sq);
     },
-    [interactive, squareAt, squareOrigin, selected, targets, tryMove, fen, paint, endDrag],
+    [interactive, squareAt, squareOrigin, selected, targets, tryMove, fen, paint, endDrag, theme.pieces.id],
   );
 
   const onPointerMove = useCallback(
@@ -312,7 +315,7 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
       id: 'review',
       position: fen,
       boardOrientation: orientation,
-      pieces: PIECES,
+      pieces: piecesFor(theme.pieces.id),
       boardStyle: BOARD_STYLE,
       lightSquareStyle: LIGHT,
       darkSquareStyle: DARK,
@@ -329,7 +332,7 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
       clearArrowsOnPositionChange: false,
       squareRenderer,
     }),
-    [fen, orientation, animate, arrows, squareRenderer],
+    [fen, orientation, animate, arrows, squareRenderer, theme.pieces.id],
   );
 
   // The board library makes every piece a Tab stop. Moves are stepped with the move list and the
@@ -344,12 +347,27 @@ export const ReviewBoard = memo(function ReviewBoard({ fen, orientation, lastMov
     return () => obs.disconnect();
   }, []);
 
+  const boardStyle = useMemo(
+    () =>
+      ({
+        backgroundImage: `url(${boardUrl(theme.board.id)})`,
+        '--sq-light': theme.board.light,
+        '--sq-dark': theme.board.dark,
+        '--sq-light-ink': theme.board.light,
+        '--sq-dark-ink': theme.board.dark,
+      }) as React.CSSProperties,
+    [theme.board],
+  );
+
   return (
     <div
       className={`rv-board${interactive ? ' is-interactive' : ''}`}
       data-testid="board"
       data-fen={fen}
       data-turn={toMove(fen)}
+      data-pieces={theme.pieces.id}
+      data-board-theme={theme.board.id}
+      style={boardStyle}
       ref={boardRef}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

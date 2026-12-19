@@ -66,7 +66,8 @@ licenses/                    third-party licences (Stockfish GPL-3.0)
   preflight is answered 403). Do not use undocumented endpoints or scrape review pages.
 - Never hardcode anything for the reference game. Never claim calibration matches without numbers.
 - No backend unless the stage 1 check proves one is needed. Never store server credentials.
-- Own visual design; no chess.com logo, art, piece sets or sounds. Stockfish is GPL-3.0:
+
+Stockfish is GPL-3.0:
   keep its licence and the source link in the README.
 - Nothing beyond the spec: no settings page, bots, chat or statistics dashboard. Rated puzzles and the opening trainer only as in `PLAN-TRAINING.md`.
 - Do not put model names in commits or code.

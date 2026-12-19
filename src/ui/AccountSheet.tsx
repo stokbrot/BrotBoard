@@ -4,6 +4,7 @@ import type { Account, AccountSelection } from '../shared/types';
 import { AccountPicture, StackedPictures } from './AccountPicture';
 import { ArrowRightIcon, CheckIcon, CloseIcon, PlusIcon, ShareIcon, TrashIcon } from './icons/UiIcons';
 import { syncSentence } from './messages';
+import { ThemePicker } from './ThemePicker';
 import { UsernameForm } from './UsernameForm';
 
 export interface AccountSheetProps {
@@ -32,7 +33,7 @@ export function AccountButton({ accounts, selection, statuses, onOpen }: { accou
 
 /**
  * Account menu as a bottom sheet: "All accounts" first, then each account (picture, name, rating,
- * a check on the selected one), "Add account" inline, a quiet remove per account, "Set up sharing".
+ * a check on the selected one), "Add account" inline, a quiet remove per account, "Set up sharing", then the board and piece choice.
  */
 export function AccountSheet({ accounts, selection, statuses, addAccount, removeAccount, onSelect, onSharing, onClose }: AccountSheetProps) {
   const [adding, setAdding] = useState(accounts.length === 0);
@@ -160,6 +161,7 @@ export function AccountSheet({ accounts, selection, statuses, addAccount, remove
             <ArrowRightIcon />
           </span>
         </button>
+        <ThemePicker />
       </div>
     </div>
   );

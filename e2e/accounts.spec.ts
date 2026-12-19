@@ -212,3 +212,30 @@ test('two accounts: switching, games list, board side and removing', async ({ pa
   await expect(page.getByTestId('account-stokbrot')).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 });
+
+test('board and pieces are picked in the account menu and kept', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await addFirstAccount(page, 'stokbrot');
+  await expect(page.getByTestId('summary')).toBeVisible({ timeout: 10_000 });
+
+  await page.getByTestId('account-button').click();
+  await expect(page.getByTestId('theme-picker')).toBeVisible();
+  await expect(page.getByTestId('pieces-brot')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('pieces-classic').click();
+  await page.getByTestId('board-brown').click();
+  await expect(page.getByTestId('pieces-classic')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('board-brown')).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+
+  await page.getByTestId('start-review').click();
+  const board = page.getByTestId('board');
+  await expect(board).toHaveAttribute('data-pieces', 'classic');
+  await expect(board).toHaveAttribute('data-board-theme', 'brown');
+  await expect(board.locator('[data-square="e1"] img')).toHaveAttribute('src', '/pieces/classic/wK.svg');
+
+  // Kept after a reload (the app comes back to the review).
+  await page.reload();
+  await expect(page.getByTestId('board')).toHaveAttribute('data-pieces', 'classic');
+  await expect(page.getByTestId('board')).toHaveAttribute('data-board-theme', 'brown');
+});

@@ -15,7 +15,8 @@ import { BackIcon, BulbIcon, DeeperIcon, KeyMomentIcon, NextIcon, PrevIcon, Retr
 import { MoveList } from './MoveList';
 import { PlayerStrip } from './PlayerStrip';
 import { ReviewBoard, type BoardMove } from './ReviewBoard';
-import { CODES, pieceSrc } from './pieces';
+import { CODES } from './pieces';
+import { pieceUrl, useTheme } from '../theme';
 import {
   clockAt,
   displayRating,
@@ -86,9 +87,10 @@ export function ReviewScreen({ game, report, progress, analysing, orientation, i
   const rating = useMemo(() => displayRating(game), [game]);
   const clocks = useMemo(() => hasClocks(game), [game]);
 
+  const pieceSet = useTheme().pieces.id;
   useEffect(() => {
-    for (const c of CODES) new Image().src = pieceSrc(c);
-  }, []);
+    for (const c of CODES) new Image().src = pieceUrl(pieceSet, c);
+  }, [pieceSet]);
 
   useEffect(() => {
     onPlyChange?.(ply);
