@@ -5,6 +5,11 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 
 const CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'];
 const title = (id) => id.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+// Picker order: most played sets first (chess.com's and Lichess's defaults, then the rest); folders
+// not named here follow in alphabetical order.
+const PIECE_ORDER = ['neo', 'classic', 'cburnett', 'wood', 'alpha', '3d-neo', 'neo_wood', 'staunty', 'merida', 'california', 'cardinal', 'maestro', 'fresca', 'chessnut', 'brot'];
+const NAMES = { '3d-neo': '3D Neo', cburnett: 'Cburnett' };
+const rank = (id) => (PIECE_ORDER.includes(id) ? PIECE_ORDER.indexOf(id) : PIECE_ORDER.length);
 
 const pieces = readdirSync('public/pieces')
   .filter((id) => statSync(`public/pieces/${id}`).isDirectory())
@@ -13,8 +18,8 @@ const pieces = readdirSync('public/pieces')
     if (missing.length) console.warn(`pieces/${id}: skipped, missing ${missing.join(' ')}`);
     return missing.length === 0;
   })
-  .sort()
-  .map((id) => ({ id, name: title(id) }));
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+  .map((id) => ({ id, name: NAMES[id] ?? title(id) }));
 
 const attr = (svg, name) => new RegExp(`<svg[^>]*\\s${name}="([^"]+)"`).exec(svg)?.[1];
 const boards = readdirSync('public/boards')

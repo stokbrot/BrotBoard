@@ -113,6 +113,6 @@ npm run build      # production build into dist/
   served next to the engine at `/engine/Copying.txt`. Source code:
   https://github.com/nmrugg/stockfish.js and https://github.com/official-stockfish/Stockfish.
 - Puzzles: a selection of about 150,000 from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0), see [`licenses/lichess-puzzles.md`](licenses/lichess-puzzles.md). Rebuild with `npx tsx scripts/build-puzzles.ts <lichess_db_puzzle.csv.zst>` (output is committed).
-- Piece sets: cburnett ([`licenses/pieces-classic-cburnett.md`](licenses/pieces-classic-cburnett.md)) and staunty, cardinal, maestro, fresca, california, chessnut, merida from the Lichess project ([`licenses/pieces-lichess.md`](licenses/pieces-lichess.md)), each under its author's licence.
+- Piece sets: cburnett ([`licenses/pieces-cburnett.md`](licenses/pieces-cburnett.md)) and staunty, cardinal, maestro, fresca, california, chessnut, merida from the Lichess project ([`licenses/pieces-lichess.md`](licenses/pieces-lichess.md)), each under its author's licence.
 - [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), [react-chessboard](https://github.com/Clariity/react-chessboard) (MIT).
 - This app is not affiliated with chess.com. It uses only chess.com's public API.

@@ -1,48 +1,28 @@
 {
   "pieces": [
     {
-      "id": "3d_neo",
-      "name": "3d Neo"
-    },
-    {
-      "id": "alpha",
-      "name": "Alpha"
-    },
-    {
-      "id": "brot",
-      "name": "Brot"
-    },
-    {
-      "id": "california",
-      "name": "California"
-    },
-    {
-      "id": "cardinal",
-      "name": "Cardinal"
-    },
-    {
-      "id": "chessnut",
-      "name": "Chessnut"
+      "id": "neo",
+      "name": "Neo"
     },
     {
       "id": "classic",
       "name": "Classic"
     },
     {
-      "id": "fresca",
-      "name": "Fresca"
+      "id": "cburnett",
+      "name": "Cburnett"
     },
     {
-      "id": "maestro",
-      "name": "Maestro"
+      "id": "wood",
+      "name": "Wood"
     },
     {
-      "id": "merida",
-      "name": "Merida"
+      "id": "alpha",
+      "name": "Alpha"
     },
     {
-      "id": "neo",
-      "name": "Neo"
+      "id": "3d-neo",
+      "name": "3D Neo"
     },
     {
       "id": "neo_wood",
@@ -53,8 +33,32 @@
       "name": "Staunty"
     },
     {
-      "id": "wood",
-      "name": "Wood"
+      "id": "merida",
+      "name": "Merida"
+    },
+    {
+      "id": "california",
+      "name": "California"
+    },
+    {
+      "id": "cardinal",
+      "name": "Cardinal"
+    },
+    {
+      "id": "maestro",
+      "name": "Maestro"
+    },
+    {
+      "id": "fresca",
+      "name": "Fresca"
+    },
+    {
+      "id": "chessnut",
+      "name": "Chessnut"
+    },
+    {
+      "id": "brot",
+      "name": "Brot"
     }
   ],
   "boards": [

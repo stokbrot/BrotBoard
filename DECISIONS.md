@@ -256,7 +256,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 ## Boards and piece sets to choose from
 - File type: SVG for pieces and boards (sharp at every size and screen density, 1–3 KB per piece). Raster sets would need PNG/WebP at 256 px or more.
 - Folders: `public/pieces/<set>/` with `wK.svg … bP.svg`, `public/boards/<id>.svg` (any 8×8 SVG, a8 top left; `data-name`, `data-light`, `data-dark` on the `<svg>` give the name and the coordinate colours). `scripts/themes-index.mjs` (runs before dev and build) lists every complete folder into `src/ui/themeIndex.json`, so a new folder shows up in the picker by itself.
-- Sets: `brot` (own) and `classic` (cburnett, GPLv2+/CC BY-SA 3.0, back from history, licence in `licenses/pieces-classic-cburnett.md`). Boards: 5 own colour pairs from `scripts/make-boards.mjs`. No chess.com piece sets: they are copyrighted.
+- Sets: `brot` (own) and `classic` (cburnett, GPLv2+/CC BY-SA 3.0, back from history, licence in `licenses/pieces-cburnett.md`). Boards: 5 own colour pairs from `scripts/make-boards.mjs`. No chess.com piece sets: they are copyrighted.
 - The choice sits in the account menu ("Board & pieces", tiles with a preview), not on a settings page (the user asked for it). Stored in localStorage (`brotboard.pieces`, `brotboard.board`); the board draws the picked board image under transparent squares.
 
 ## Opening trainer rebuilt: traps inside the openings
@@ -271,3 +271,5 @@ Small decisions made without asking, newest last. Change any of them freely.
 ## Clean piece sets
 - The user found the piece SVGs poor. The sets neo, 3d_neo, neo_wood, wood and alpha in `public/pieces/` are traced copies (thousands of traced curves) of chess.com's piece art: not improved by us. Added seven hand-drawn vector sets from the Lichess project instead (staunty, cardinal, maestro, fresca, california, chessnut, merida; licences in `licenses/pieces-lichess.md`), unmodified.
 - Default set stays neo (the user's choice); the Lichess sets, brot and classic are selectable.
+- The user re-traced neo, 3d-neo (replaces 3d_neo), wood, alpha and classic at 150×150 and wants them as they are. The user's own `classic` replaced cburnett in that folder, so cburnett moved to `public/pieces/cburnett/` (licence `licenses/pieces-cburnett.md`).
+- Picker order by popularity (`PIECE_ORDER` in `scripts/themes-index.mjs`): neo, classic, cburnett, wood, alpha, 3d-neo, neo_wood, then the Lichess sets, brot last.
