@@ -1,6 +1,6 @@
 # Chess pieces: "cburnett"
 
-The piece images in `public/pieces/classic/` are the "cburnett" set by Colin M.L. Burnett,
+The piece images in `public/pieces/cburnett/` are the "cburnett" set by Colin M.L. Burnett,
 as distributed by the Lichess project.
 
 - Author: Colin M.L. Burnett (https://en.wikipedia.org/wiki/User:Cburnett)
