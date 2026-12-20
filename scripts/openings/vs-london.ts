@@ -52,15 +52,15 @@ const o: OpeningSource = {
       moves: `1.d4 d5 2.Bf4 Nf6 3.e3 c5 4.c3 Nc6
 5.Qb3 {White hits b7 and prepares to challenge my queen.} Qb6 {Offers the queen trade; b7 is protected and I get the a-file.}
 6.Qxb6 axb6 {The a-file opens for my rook and my pawns stay healthy.}
-7.Nd2 e6 8.Ngf3 Bd6 {Develops with tempo on the London bishop.}`,
+7.Nd2 e6 8.Ngf3 Be7 {Bd6 would walk into Nb5. The bishop is safe on e7 and I castle next.}`,
     },
     {
       kind: 'side',
       name: 'Jobava London: Nc3',
       weight: 15,
       moves: `1.d4 d5 2.Bf4 Nf6 3.Nc3 {The Jobava setup: White wants Nb5 and quick attacks.} c5 {Gets the c-pawn off c7, so Nb5-c7 tricks are less dangerous.}
-4.e3 Nc6 5.Nf3 Bf5 {Develops the bishop outside the pawn chain.}
-6.Bd3 Bxd3 {Trades off White's good bishop.} 7.Qxd3 e6 8.O-O Bd6 9.Bxd6 Qxd6 {A balanced structure. Plan: ...O-O and ...cxd4 or ...e5.}`,
+4.e3 cxd4 {Takes first: White must recapture and the c-pawn no longer blocks my queen.} 5.exd4 a6 {Stops Nb5 for good, so c7 can never be attacked.}
+6.Nf3 Nc6 7.Be2 Bf5 {Develops the bishop outside the pawn chain.} 8.O-O e6 {Solid: ...Be7, ...O-O and ...Rc8 follow.}`,
     },
     {
       kind: 'side',
@@ -72,19 +72,11 @@ const o: OpeningSource = {
     },
     {
       kind: 'punish',
-      name: 'Nb5 and Nc7+ fork misses',
-      weight: 5,
-      moves: `1.d4 d5 2.Bf4 Nf6 3.Nc3 c5 4.e3 Nc6 5.Nf3 Bf5
-6.Nb5 {White threatens Nc7+ with the queen and rook on the fork.} Rc8 {Covers c7 with the rook.}
-7.Nc7+ {The fork looks tempting but fails.} Rxc7 {This wins the knight.} 8.Bxc7 Qxc7 {I win a bishop and knight for a rook.}`,
-    },
-    {
-      kind: 'avoid',
-      name: 'Beware of Nb5 and c7',
+      name: 'Nb5 into the a6 pawn',
       weight: 8,
-      moves: `1.d4 d5 2.Bf4 Nf6 3.Nc3 c5 4.e3 Nc6 5.Nf3 Bf5
-6.Nb5 Rc8 {After Nb5 do not play ...e6 or ...a6. ...Rc8 keeps c7 defended, so Nc7+ loses.}
-7.Nc7+ Rxc7 8.Bxc7 Qxc7`,
+      moves: `1.d4 d5 2.Bf4 Nf6 3.Nc3 c5 4.e3 cxd4 5.exd4 a6 6.Nf3 Nc6
+7.Nb5 {White still hopes for Nc7+, but the knight has no retreat.} axb5 {The a-pawn takes it for free. ...a6 was played for exactly this.}
+8.Bd3 b4 {Keeps the extra piece; the pawn also hits c3 squares.}`,
     },
   ],
 };

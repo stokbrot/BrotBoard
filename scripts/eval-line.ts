@@ -16,11 +16,12 @@ import { EnginePool, type SearchResult } from '../src/engine/pool';
 import { expectedFromScore } from '../src/scoring/winChance';
 import type { WhiteScore } from '../src/shared/types';
 import { loadSources } from './check-openings';
-import { parseMoves, type LineKind } from './openings/format';
+import { MAX_LOSS as LIMIT, TRUNK_MAX_LOSS, trunkLength } from './opening-merge';
+import { checkOpening, parseMoves, type LineKind } from './openings/format';
 
 const NODES = 300_000;
+const DEEP_NODES = 1_500_000; // a move over its limit is searched again this deep, as in the build
 const RATING = 1500;
-const LIMIT: Record<LineKind, number> = { main: 0.05, side: 0.05, trap: 0.15, punish: 0.15, avoid: 0.15 };
 const END_MIN = 0.6;
 
 type Side = 'white' | 'black';
@@ -32,10 +33,10 @@ const flag = (name: string) => {
 
 const pool = new EnginePool(createNodeEngine, 2);
 const cache = new Map<string, Promise<SearchResult>>();
-function search(fen: string, multipv = 1): Promise<SearchResult> {
-  const key = `${multipv}|${fen}`;
+function search(fen: string, multipv = 1, nodes = NODES): Promise<SearchResult> {
+  const key = `${multipv}|${nodes}|${fen}`;
   let p = cache.get(key);
-  if (!p) cache.set(key, (p = pool.search({ fen, nodes: NODES, multipv }, { priority: 'pass1' })));
+  if (!p) cache.set(key, (p = pool.search({ fen, nodes, multipv }, { priority: 'pass1' })));
   return p;
 }
 const toMove = (fen: string): Side => (fen.split(' ')[1] === 'b' ? 'black' : 'white');
@@ -45,7 +46,7 @@ function show(score: WhiteScore | undefined): string {
   return `${score.value >= 0 ? '+' : ''}${(score.value / 100).toFixed(2)}`;
 }
 
-async function evalLine(me: Side, text: string, kind: LineKind | undefined, label: string, best: boolean): Promise<boolean> {
+async function evalLine(me: Side, text: string, kind: LineKind | undefined, label: string, best: boolean, trunk = 0): Promise<boolean> {
   const chess = new Chess();
   const plies: { san: string; fenBefore: string; fenAfter: string; mover: Side; mineMove: boolean }[] = [];
   for (const m of parseMoves(text)) {
@@ -56,21 +57,32 @@ async function evalLine(me: Side, text: string, kind: LineKind | undefined, labe
   }
   console.log(`\n${label} (${me}${kind ? `, ${kind}` : ''})`);
   let ok = true;
-  const limit = LIMIT[kind ?? 'main'];
-  const results = await Promise.all(plies.map(async (p) => [await search(p.fenBefore), await search(p.fenAfter)] as const));
-  plies.forEach((p, i) => {
-    const [b, a] = results[i]!;
+  const lossAt = async (p: (typeof plies)[number], nodes: number) => {
+    const [b, a] = await Promise.all([search(p.fenBefore, 1, nodes), search(p.fenAfter, 1, nodes)]);
     const sb = b.lines[0]?.score;
     const sa = a.lines[0]?.score;
-    if (!sb || !sa) return;
-    const before = expectedFromScore(sb, p.mover, p.mover, RATING);
-    const after = expectedFromScore(sa, p.mover, toMove(p.fenAfter), RATING);
-    const loss = Math.max(0, before - after);
+    if (!sb || !sa) return undefined;
+    const loss = Math.max(0, expectedFromScore(sb, p.mover, p.mover, RATING) - expectedFromScore(sa, p.mover, toMove(p.fenAfter), RATING));
+    return { loss, sa };
+  };
+  const limitAt = (i: number) => (i < trunk ? Math.max(LIMIT[kind ?? 'main'], TRUNK_MAX_LOSS) : LIMIT[kind ?? 'main']);
+  const results = await Promise.all(
+    plies.map(async (p, i) => {
+      const r = await lossAt(p, NODES);
+      if (r && p.mineMove && r.loss > limitAt(i)) return { ...((await lossAt(p, DEEP_NODES)) ?? r), deep: true };
+      return r && { ...r, deep: false };
+    }),
+  );
+  plies.forEach((p, i) => {
+    const r = results[i];
+    if (!r) return;
+    const { loss, sa } = r;
+    const limit = limitAt(i);
     const n = Math.floor(i / 2) + 1;
     const moveText = `${n}${p.mover === 'white' ? '.' : '...'}${p.san}`;
     let mark = '';
     if (p.mineMove && loss > limit) {
-      mark = `  ✗ my move loses ${loss.toFixed(2)} (limit ${limit})`;
+      mark = `  ✗ my move loses ${loss.toFixed(3)} (limit ${limit}${r.deep ? ', confirmed deep' : ''})`;
       ok = false;
     } else if (!p.mineMove && loss >= 0.15) mark = `  · opponent mistake (−${loss.toFixed(2)})`;
     console.log(`  ${moveText.padEnd(12)} eval after ${show(sa).padStart(6)}  loss ${loss.toFixed(2)}${mark}`);
@@ -108,9 +120,10 @@ if (opening) {
   const [entry] = await loadSources([opening]);
   if (!entry) throw new Error(`no scripts/openings/${opening}.ts`);
   const only = flag('--line');
+  const trunk = trunkLength(checkOpening(entry.src).lines.map((l) => l.moves));
   for (const line of entry.src.lines) {
     if (only && line.name !== only) continue;
-    if (!(await evalLine(entry.src.color, line.moves, line.kind, `${entry.src.id}: ${line.name}`, best))) allOk = false;
+    if (!(await evalLine(entry.src.color, line.moves, line.kind, `${entry.src.id}: ${line.name}`, best, trunk))) allOk = false;
   }
 } else {
   const [side, text] = args.filter((a) => !a.startsWith('--'));

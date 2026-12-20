@@ -85,6 +85,20 @@ const o: OpeningSource = {
         'e4 e5 Nf3 Nf6 Nxe5 Nxe4 {Black copies too early. This is only a trap because of the open e-file.} Qe2 {Pins the knight on e4 to the king.} Nf6 {The knight runs. Now White has a tactic.} Nc6+ {Discovered check: the knight attacks the queen and the queen checks the king.} Be7 Nxd8 {You win the queen for a knight.}',
     },
     {
+      kind: 'trap',
+      name: 'Queen grabs on d4',
+      weight: 8,
+      moves:
+        'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Bxd4 {Trades the bishop for the knight, but opens the d-file.} cxd4 Qxd4 {Greedy. It takes a pawn that the bishop on e3 guards.} Bxd4 {The queen is simply lost for a bishop.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Philidor: knight grabs e4',
+      weight: 8,
+      moves:
+        'e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O Nxe4 {Looks like a free pawn, but the knight ends up with no support.} Nxe4 {Takes the knight. ...d5 only attacks it again, and it can retreat.} d5 Ng3 {Retreat; you are a clean piece up.}',
+    },
+    {
       kind: 'punish',
       name: 'Damiano Punisher',
       weight: 8,

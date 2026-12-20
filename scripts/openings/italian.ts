@@ -61,7 +61,21 @@ const o: OpeningSource = {
       name: 'Blackburne Shilling (3...Nd4)',
       weight: 3,
       moves:
-        'e4 e5 Nf3 Nc6 Bc4 Nd4 {A trick. If you take the pawn with 4.Nxe5? Black plays ...Qg5 and has strong threats on g2 and f2.} Nxd4 {Do not grab the pawn on e5. Trade knights and keep your extra development.} exd4 O-O {Castle. The d4 pawn is weak, and you have easy play.} Bc5 d3 {Solid. You can later play f4 and Nd2.}',
+        'e4 e5 Nf3 Nc6 Bc4 Nd4 {A trick. If you take the pawn with 4.Nxe5? Black plays ...Qg5 and has strong threats on g2 and f2.} Nxd4 {Do not grab the pawn on e5. Trade knights and keep your extra development.} exd4 O-O {Castle. The d4 pawn is weak, and you have easy play.} c6 {The best defence: it makes room for ...d5 and ...Qb6.} Re1 {Puts the rook on the open e-file where it hits the king side.} d6 c3 {Attacks the d4 pawn and opens the bishop on c1.} Be7 cxd4 {You are a pawn up with a big centre.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Blackburne: 5...Bc5 loses a pawn and the king',
+      weight: 3,
+      moves:
+        'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O Bc5 {Natural, but it leaves f7 weak and the bishop undefended.} Bxf7+ {The bishop takes with check and drags the king out.} Kxf7 Qh5+ {Check, and the bishop on c5 is hanging.} g6 Qd5+ {A second check lines up the queen against c5.} Kg7 Qxc5 {You win the bishop and the king is exposed.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Pianissimo: 5...d5 6.exd5 Nxd5 7.Qb3',
+      weight: 4,
+      moves:
+        'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d5 exd5 Nxd5 Qb3 {The queen hits d5 and f7 together.} Nd4 {Black tries to block, but this just loses a piece.} cxd4 {The knight is lost, and Black\'s ...Bb4+ does not help.}',
     },
     {
       kind: 'trap',

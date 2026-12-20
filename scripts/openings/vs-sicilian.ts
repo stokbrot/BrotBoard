@@ -40,7 +40,7 @@ const o: OpeningSource = {
       name: '2...d5 3.exd5 Nf6',
       weight: 10,
       moves:
-        '1.e4 c5 2.c3 d5 3.exd5 Nf6 {Black plays for a gambit. The pawn is not so easy to win back.} 4.Bb5+ {Check first, then develop the bishop.} Bd7 5.Bc4 {Keeps an eye on d5 and f7.} b5 6.Bb3 Nxd5 {Black wins the pawn back.} 7.Nf3 {Develop quickly. White has more activity.} Nc6 8.O-O e6 9.d4 {Now the centre fits.}',
+        '1.e4 c5 2.c3 d5 3.exd5 Nf6 {Black plays for a gambit. The pawn is not so easy to win back.} 4.Bb5+ {Check first, then develop the bishop.} Bd7 5.Bc4 {Keeps an eye on d5 and f7.} b5 6.Bb3 {Keeps the bishop on the diagonal. If Black takes on d5, the bishop on d7 blocks the queen and the knight is lost.} Bf5 {Best. Black develops and keeps the c4 push in reserve.} 7.d4 {Takes the centre while Black has not castled.} c4 {Gains space and hits the bishop.} 8.Bc2 {Trades off the bishop on f5 and keeps the bishop pair out of trouble.} Bxc2 9.Qxc2 {The queen is active and the d5 pawn is hard for Black to take back.}',
     },
     {
       kind: 'side',
@@ -54,7 +54,7 @@ const o: OpeningSource = {
       name: '2...d6 3.d4',
       weight: 6,
       moves:
-        '1.e4 c5 2.c3 d6 3.d4 Nf6 4.Bd3 {Defends e4 without blocking the c-pawn.} Nc6 5.Nf3 Bg4 6.Be3 {Keeps d4 safe.} cxd4 7.cxd4 {Pawn recapture, now White has a good centre.}',
+        '1.e4 c5 2.c3 d6 3.d4 Nf6 4.Bd3 {Defends e4 without blocking the c-pawn.} Nc6 5.Nf3 Bg4 6.d5 {Hits the knight on c6 and wins space; Black has to trade or lose time.} Bxf3 7.Qxf3 {The queen takes back and aims at b7 and f7.} Ne5 8.Bb5+ {Check wins a tempo and Black\'s knight is pinned in front of the king.} Ned7 9.Qe2 {Protects the bishop and prepares O-O.}',
     },
     {
       kind: 'side',
@@ -68,7 +68,7 @@ const o: OpeningSource = {
       name: '2...g6 3.d4',
       weight: 4,
       moves:
-        '1.e4 c5 2.c3 g6 3.d4 cxd4 4.cxd4 d5 5.e5 {Again the pawn on e5 gives space and cuts off the g7 bishop later.} Nc6 6.Nc3 Bg7 7.Nf3 {Develop and keep the centre.}',
+        '1.e4 c5 2.c3 g6 3.d4 cxd4 4.cxd4 d5 5.e5 {Again the pawn on e5 gives space and cuts off the g7 bishop later.} Nc6 6.Nc3 Bg7 7.h3 {Stops ...Bg4 and ...Ng4 and prepares Nf3 with a solid centre.}',
     },
     {
       kind: 'side',
@@ -76,6 +76,13 @@ const o: OpeningSource = {
       weight: 5,
       moves:
         '1.e4 c5 2.c3 e5 3.Nf3 Nc6 4.d4 {Open the centre. White is better developed.} cxd4 5.cxd4 exd4 6.Nxd4 Nxd4 7.Qxd4 {The queen is active in the centre.} Nf6 8.Nc3 {Defends e4 and develops.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Gambit: ...Nxd5 loses a piece',
+      weight: 6,
+      moves:
+        '1.e4 c5 2.c3 d5 3.exd5 Nf6 4.Bb5+ Bd7 5.Bc4 b5 6.Bb3 Nxd5 {Looks like a pawn back, but the bishop on b3 hits d5 and the bishop on d7 blocks the queen.} 7.Bxd5 {Takes the knight. Black has no good recapture.} Bc6 {Black tries to win the bishop.} 8.Bxc6+ {Gets the bishop out of danger with check.} Nxc6 9.Ne2 {You are a clean piece up. Develop and castle.}',
     },
     {
       kind: 'trap',
@@ -90,6 +97,13 @@ const o: OpeningSource = {
       weight: 8,
       moves:
         '1.e4 c5 2.c3 d5 3.exd5 Qxd5 4.d4 Qxd4 {This loses the queen. The pawn on d4 is protected by the c3 pawn.} 5.cxd4 {White wins the queen for a pawn.}',
+    },
+    {
+      kind: 'punish',
+      name: 'Knight hops to b6 too early',
+      weight: 6,
+      moves:
+        '1.e4 c5 2.c3 Nf6 3.e5 Nd5 4.d4 cxd4 5.Nf3 Nc6 6.cxd4 Nb6 {Looks natural, but the knight leaves the centre and cannot come back.} 7.d5 {Attacks the knight on c6 and gains space with tempo.} Nb4 8.Nc3 {Develops and keeps an eye on b5 and e4. The knight on b4 has no support.} e6 9.d6 {A pawn on d6 cramps Black badly and the knight on b4 is out of play.}',
     },
   ],
 };

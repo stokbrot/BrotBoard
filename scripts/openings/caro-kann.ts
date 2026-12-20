@@ -29,7 +29,8 @@ const o: OpeningSource = {
       weight: 25,
       moves: `e4 c6 d4 d5 e5 {Grabs space and closes the centre.} Bf5 {The bishop gets out before the pawns lock it in.}
         Nf3 e6 {Now the bishop is safe on f5 and the d5-pawn is guarded.} Be2 c5 {The usual break: hit the base of the pawn chain.}
-        Be3 Nc6 c3 Nge7 {The knight heads to g6 and the c6-knight keeps pressure on d4.} Nbd2 Ng6 O-O Be7 {Finish development, then trade on d4 when it suits.}`,
+        Be3 Nc6 c3 cxd4 {Trade first: now White's centre pawn is the target, not my knight's route.} cxd4 Nge7 {The knight eyes f5 and g6 and keeps e6 solid.}
+        Nc3 Bg4 {Offers the bishop trade before Nh4 or g4 can chase it.}`,
     },
     {
       kind: 'side',
@@ -49,15 +50,15 @@ const o: OpeningSource = {
       kind: 'side',
       name: 'Panov Attack: 4.c4',
       weight: 10,
-      moves: `e4 c6 d4 d5 exd5 cxd5 c4 Nf6 {Hits d5 at once.} Nc3 e6 Nf3 Be7 {Solid; I can castle and play against the isolated pawn later.}
-        cxd5 Nxd5 Bd3 Nc6 O-O O-O {Both sides are ready. I want to trade pieces and press on d4.}`,
+      moves: `e4 c6 d4 d5 exd5 cxd5 c4 Nf6 {Hits d5 at once.} Nc3 Nc6 {Adds pressure on d4 so White cannot hold the centre easily.}
+        Nf3 Bg4 {Pins the knight and keeps up the pressure on d4.} cxd5 Nxd5 Qb3 Bxf3 {Removes the knight that guards d4.} gxf3 e6 {Solid; the knight on d5 is safe.}`,
     },
     {
       kind: 'side',
       name: 'Two Knights: 2.Nc3',
       weight: 8,
-      moves: `e4 c6 Nc3 d5 Nf3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 {Same set-up as the Classical.} Ne5 Bh7 {The bishop steps back rather than get hit by h5.}
-        d4 e6 {Solid. The bishop on h7 is safe and I can follow with ...Nd7 and ...Ngf6.}`,
+      moves: `e4 c6 Nc3 d5 Nf3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 {Same set-up as the Classical.} Ne5 Qd6 {Hits the knight and e5 at once; the usual Bh7 loses time here.}
+        d4 Nd7 {Challenges the strong knight.} Nxg6 Qxg6 {The queen recaptures and eyes c2.} Bd3 Qd6 {Keeps the queen safe; ...Ngf6 and ...e6 come next.}`,
     },
     {
       kind: 'side',
@@ -84,6 +85,19 @@ const o: OpeningSource = {
       weight: 8,
       moves: `e4 c6 d4 d5 f3 dxe4 fxe4 e5 dxe5 Qh4+ {This loses because the check hits e4 and the rook on h1 together.}
         g3 Qxe4+ {Double attack on the king side: the queen also eyes h1.} Qe2 Qxh1 {A whole rook up for the queen trade offer.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Panov: greedy Qxb7',
+      weight: 8,
+      moves: `e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 Nc6 Nf3 Bg4 cxd5 Nxd5 Qb3 Bxf3 gxf3 e6 Qxb7 {It wins a pawn and hits the rook, so many players take it.} Nd4 {The knight attacks the queen and c2 at once.}
+        Bb5+ Nxb5 {Takes the check away; White's queen is now in trouble.} Qxa8 {Greedy: it takes the rook but loses the queen.} Qxa8 {A queen for a rook; I am far ahead.}`,
+    },
+    {
+      kind: 'punish',
+      name: 'Advance: Nh4 hits the bishop',
+      weight: 6,
+      moves: `e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Nh4 {It attacks my bishop, but the knight has no support.} Qxh4 {The queen takes it for free along the diagonal d8-h4.}`,
     },
   ],
 };

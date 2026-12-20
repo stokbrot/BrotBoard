@@ -221,7 +221,7 @@ test('board and pieces are picked in the account menu and kept', async ({ page }
 
   await page.getByTestId('account-button').click();
   await expect(page.getByTestId('theme-picker')).toBeVisible();
-  await expect(page.getByTestId('pieces-brot')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('pieces-neo')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('pieces-classic').click();
   await page.getByTestId('board-brown').click();
   await expect(page.getByTestId('pieces-classic')).toHaveAttribute('aria-checked', 'true');

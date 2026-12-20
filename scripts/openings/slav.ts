@@ -73,15 +73,23 @@ const o: OpeningSource = {
       kind: 'punish',
       name: 'Queen grabs d5',
       weight: 3,
-      moves: 'd4 d5 c4 c6 cxd5 cxd5 Qb3 {Hits d5 and b7.} Nc6 {Adds a defender to d5 with a threat on d4.} Qxd5 {This loses because the queen walks into ...Qxd5.} Qxd5 {Wins the queen for a pawn.}',
+      moves: 'd4 d5 c4 c6 cxd5 cxd5 Qb3 {Hits d5 and b7.} Nc6 {Adds a defender to d5 with a threat on d4.} Qxd5 {This loses: d5 is guarded by my queen, so the queen just gets taken.} Qxd5 {Wins the queen for a pawn.}',
     },
     {
-      kind: 'avoid',
+      kind: 'side',
       name: 'Qb3 hits b7',
       weight: 8,
       moves:
         'd4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Qb3 {Hits b7 and d5. Do not ignore the threat: the bishop on f5 does not guard b7.} Qb6 {Safe: offers the queen trade, so b7 is covered. ...Nbd7 or ...e6 would hang b7.} ' +
         'cxd5 Qxb3 axb3 cxd5 {The structure is fine and Black is comfortable.}',
+    },
+    {
+      kind: 'trap',
+      name: 'Greedy Nxb5 on the protected pawn',
+      weight: 5,
+      moves:
+        'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 {White grabs the centre at once.} b5 {Keeps the pawn; the pawn on b5 is protected by c6.} e5 Nd5 {The knight jumps to the centre and hits c3.} Ng5 e6 {Solid: opens the f8 bishop and keeps the d5 knight firmly supported.} ' +
+        'Nxb5 {White grabs the pawn, but b5 is protected.} cxb5 {The c-pawn takes: Black is a whole knight up for a pawn.}',
     },
   ],
 };

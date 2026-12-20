@@ -13,8 +13,32 @@
       "name": "Brot"
     },
     {
+      "id": "california",
+      "name": "California"
+    },
+    {
+      "id": "cardinal",
+      "name": "Cardinal"
+    },
+    {
+      "id": "chessnut",
+      "name": "Chessnut"
+    },
+    {
       "id": "classic",
       "name": "Classic"
+    },
+    {
+      "id": "fresca",
+      "name": "Fresca"
+    },
+    {
+      "id": "maestro",
+      "name": "Maestro"
+    },
+    {
+      "id": "merida",
+      "name": "Merida"
     },
     {
       "id": "neo",
@@ -23,6 +47,10 @@
     {
       "id": "neo_wood",
       "name": "Neo Wood"
+    },
+    {
+      "id": "staunty",
+      "name": "Staunty"
     },
     {
       "id": "wood",

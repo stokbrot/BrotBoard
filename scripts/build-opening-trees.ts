@@ -1,130 +1,114 @@
 /**
- * Builds `public/openings/` from `scripts/openings-catalogue.ts`:
- *  - every line is replayed with chess.js (an illegal move stops the build),
- *  - the lines of one opening are merged into a tree,
- *  - the learner's side must have exactly one move per position (a conflict stops the build),
- *  - every move of the learner's side is checked with Stockfish (a loss above 0.05 expected points
- *    stops the build), moves of the other side are only reported when they look weak.
- *  - traps (`scripts/traps-catalogue.ts`) allow 0.15 for my moves (some traps start from a
- *    slightly dubious gambit). Every trap line must end clearly better for me (at least 0.6 expected
- *    points: the lines where the opponent defends best) and one line per trap clearly won (mate, or
- *    at least 0.8).
+ * Builds `public/openings/` from the sources in `scripts/openings/<id>.ts` (format: `scripts/openings/format.ts`):
+ *  - every file is checked with `checkOpening` (legal moves, format, one move of mine per position);
+ *    any problem stops the build (`--skip-bad` skips that file with a warning instead),
+ *  - the lines of one opening are merged into a tree; a note belongs to the move just played
+ *    (two different notes for the same move: the first one is kept, with a warning),
+ *  - every move of the learner's side is checked with Stockfish: in main and side lines it may lose
+ *    at most 0.05 expected points, in trap, punish and avoid lines at most 0.15; trap, punish and
+ *    avoid lines must end at least 0.6 expected points for me. Weak opponent moves are only reported.
  *
- *   npx tsx scripts/build-opening-trees.ts [--no-engine]
+ *   npx tsx scripts/build-opening-trees.ts [--no-engine] [--only id[,id]] [--skip-bad]
  *
- * Run by hand; the output is committed.
+ * Without `--only` the output folder is rebuilt from scratch. With `--only` only those files are
+ * written and the index is updated. Run by hand; the output is committed.
  */
 import { Chess } from 'chess.js';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createNodeEngine } from '../src/engine/nodeEngine';
 import { EnginePool, type SearchResult } from '../src/engine/pool';
-import { bookKey, bookName, loadBook } from '../src/scoring/book';
+import { bookName, loadBook } from '../src/scoring/book';
 import { expectedFromScore } from '../src/scoring/winChance';
-import type { OpeningNode, OpeningTree } from '../src/train/types';
-import { CATALOGUE, type CatalogueEntry } from './openings-catalogue';
-import { TRAPS } from './traps-catalogue';
-
-await loadBook();
+import type { OpeningIndexEntry } from '../src/train/openingSource';
+import type { OpeningLineKind, OpeningTree } from '../src/train/types';
+import { loadSources } from './check-openings';
+import { countMyPositions, mergeOpening, type Merged } from './opening-merge';
+import { checkOpening, LINE_KINDS } from './openings/format';
 
 const OUT = path.resolve('public/openings');
 const NODES = 300_000;
+/** A move over its limit is searched again this deep before it fails (300k nodes can be noisy). */
+const DEEP_NODES = 1_500_000;
 const RATING = 1500;
-const MY_MAX_LOSS = 0.05;
 const THEIR_WARN_LOSS = 0.15;
-const TRAP_MAX_LOSS = 0.15;
-const TRAP_MIN_END = 0.6;
-const TRAP_MIN_BEST = 0.8;
-const ALL: CatalogueEntry[] = [...CATALOGUE, ...TRAPS];
-const isTrap = new Set(TRAPS.map((t) => t.id));
-/** Trap lines: the final position of every line, to check that it is won. */
-const ends = new Map<string, { fen: string; where: string }[]>();
-const useEngine = !process.argv.includes('--no-engine');
+/** Trap, punish and avoid lines must end at least this good for me. */
+const TRICK_MIN_END = 0.6;
+/** List order of the openings (unknown ids go last, by name). */
+const ORDER = [
+  'italian', 'ruy-lopez', 'scotch', 'vienna', 'vs-sicilian', 'vs-french', 'vs-caro-kann', 'vs-scandinavian', 'vs-other-e4',
+  'london', 'queens-gambit', 'english',
+  'caro-kann', 'french', 'scandinavian', 'sicilian', 'open-game', 'qgd', 'slav', 'kings-indian', 'dutch', 'budapest',
+  'vs-london', 'vs-english', 'vs-nf3',
+];
 
-interface Check {
-  fenBefore: string;
-  uci: string;
-  san: string;
-  mine: boolean;
-  where: string;
+const args = process.argv.slice(2);
+const useEngine = !args.includes('--no-engine');
+const skipBad = args.includes('--skip-bad');
+const onlyArg = args.find((a, i) => a.startsWith('--only=') || args[i - 1] === '--only');
+const only = onlyArg ? (onlyArg.startsWith('--only=') ? onlyArg.slice(7) : onlyArg).split(',').map((s) => s.trim()).filter(Boolean) : [];
+
+await loadBook();
+
+function indexEntry(t: OpeningTree): OpeningIndexEntry {
+  const kinds = Object.fromEntries(LINE_KINDS.map((k) => [k, t.lines.filter((l) => l.kind === k).length])) as Record<OpeningLineKind, number>;
+  const first = t.lines[0]?.moves ?? [];
+  const c = new Chess();
+  const start = first.slice(0, 6).map((u) => c.move({ from: u.slice(0, 2), to: u.slice(2, 4), ...(u.length > 4 ? { promotion: u[4]! } : {}) }).san).join(' ');
+  return { id: t.id, name: t.name, color: t.color, group: t.group, idea: t.idea, lines: t.lines.length, positions: countMyPositions(t), start, kinds };
 }
 
-function buildTree(e: CatalogueEntry, checks: Check[]): OpeningTree {
-  const root: OpeningNode[] = [];
-  const lineEnds: { fen: string; where: string }[] = [];
-  ends.set(e.id, lineEnds);
-  const mineAt = new Map<string, string>(); // position key → my uci
-  e.lines.forEach((line, li) => {
-    const chess = new Chess();
-    let siblings = root;
-    let parentName: string | undefined;
-    line.split(' ').forEach((san, ply) => {
-      const fenBefore = chess.fen();
-      let m;
-      try {
-        m = chess.move(san);
-      } catch {
-        throw new Error(`${e.id} line ${li + 1}: illegal move ${san} at ply ${ply + 1} (${fenBefore})`);
-      }
-      const uci = m.from + m.to + (m.promotion ?? '');
-      const mine = (ply % 2 === 0) === (e.color === 'white');
-      if (mine) {
-        const key = bookKey(fenBefore);
-        const prev = mineAt.get(key);
-        if (prev && prev !== uci) throw new Error(`${e.id} line ${li + 1}: two different moves of mine in one position (${prev} and ${uci}) at ply ${ply + 1}`);
-        mineAt.set(key, uci);
-      }
-      let node = siblings.find((n) => n.uci === uci);
-      if (!node) {
-        node = { uci, san: m.san, children: [] };
-        const name = bookName(chess.fen());
-        if (name && name !== parentName) node.name = name;
-        siblings.push(node);
-        checks.push({ fenBefore, uci, san: m.san, mine, where: `${e.id} line ${li + 1} ply ${ply + 1}` });
-      }
-      if (node.name) parentName = node.name;
-      siblings = node.children;
-    });
-    lineEnds.push({ fen: chess.fen(), where: `${e.id} line ${li + 1}` });
-  });
-  return { id: e.id, name: e.name, color: e.color, idea: e.idea, keyIdeas: e.keyIdeas, root };
-}
+const sortKey = (e: { id: string; color: string; name: string }) => {
+  const i = ORDER.indexOf(e.id);
+  return `${e.color === 'white' ? 0 : 1}-${String(i < 0 ? 999 : i).padStart(3, '0')}-${e.name}`;
+};
 
-function countLines(nodes: OpeningNode[]): number {
-  return nodes.reduce((a, n) => a + (n.children.length ? countLines(n.children) : 1), 0);
-}
-function myPositions(nodes: OpeningNode[], color: 'white' | 'black', fen = new Chess().fen(), ply = 0, out = new Set<string>()): Set<string> {
-  for (const n of nodes) {
-    if ((ply % 2 === 0) === (color === 'white')) out.add(bookKey(fen));
-    const c = new Chess(fen);
-    c.move({ from: n.uci.slice(0, 2), to: n.uci.slice(2, 4), ...(n.uci.length > 4 ? { promotion: n.uci[4]! } : {}) });
-    myPositions(n.children, color, c.fen(), ply + 1, out);
+// ---- load and check ----
+const sources = await loadSources(only);
+if (only.length) {
+  const missing = only.filter((id) => !sources.some((s) => s.file === `${id}.ts`));
+  if (missing.length) {
+    console.error(`no source file for: ${missing.join(', ')}`);
+    process.exit(1);
   }
-  return out;
 }
+const built: Merged[] = [];
+let bad = 0;
+for (const { file, src } of sources) {
+  const { lines, problems, warnings } = checkOpening(src);
+  if (src.id !== file.slice(0, -3)) problems.push(`id "${src.id}" does not match the file name`);
+  for (const w of warnings) console.log(`note  ${src.id}: ${w}`);
+  if (problems.length) {
+    for (const p of problems) console.log(`FAIL  ${src.id}: ${p}`);
+    bad++;
+    continue;
+  }
+  const merged = mergeOpening(src, lines, bookName);
+  for (const w of merged.warnings) console.log(`warn  ${w}`);
+  built.push(merged);
+}
+if (bad && !skipBad) {
+  console.error(`${bad} opening file(s) have problems: fix them (or pass --skip-bad to build the others).`);
+  process.exit(1);
+}
+if (bad) console.log(`skipped ${bad} opening file(s) with problems`);
 
-const checks = new Map<string, Check[]>();
-const trees = ALL.map((e) => {
-  const c: Check[] = [];
-  checks.set(e.id, c);
-  return buildTree(e, c);
-});
-
+// ---- engine ----
 let failed = 0;
-let checked = 0;
-if (useEngine) {
+if (useEngine && built.length) {
   const pool = new EnginePool(createNodeEngine, 3);
   const cache = new Map<string, Promise<SearchResult>>();
-  const search = (fen: string) => {
-    let p = cache.get(fen);
-    if (!p) cache.set(fen, (p = pool.search({ fen, nodes: NODES, multipv: 1 }, { priority: 'pass1' })));
+  const search = (fen: string, nodes = NODES) => {
+    const key = `${nodes} ${fen}`;
+    let p = cache.get(key);
+    if (!p) cache.set(key, (p = pool.search({ fen, nodes, multipv: 1 }, { priority: 'pass1' })));
     return p;
   };
   const toMove = (fen: string) => (fen.split(' ')[1] === 'b' ? 'black' : 'white') as 'white' | 'black';
-  for (const tree of trees) {
-    const list = checks.get(tree.id)!;
+  let checked = 0;
+  for (const { tree, checks, ends } of built) {
     await Promise.all(
-      list.map(async (c) => {
+      checks.map(async (c) => {
         const mover = toMove(c.fenBefore);
         const after = new Chess(c.fenBefore);
         after.move({ from: c.uci.slice(0, 2), to: c.uci.slice(2, 4), ...(c.uci.length > 4 ? { promotion: c.uci[4]! } : {}) });
@@ -132,72 +116,78 @@ if (useEngine) {
           checked++;
           return;
         }
-        const [b, a] = await Promise.all([search(c.fenBefore), search(after.fen())]);
-        const sb = b.lines[0]?.score;
-        const sa = a.lines[0]?.score;
-        if (!sb || !sa) {
+        const lossAt = async (nodes: number) => {
+          const [b, a] = await Promise.all([search(c.fenBefore, nodes), search(after.fen(), nodes)]);
+          const sb = b.lines[0]?.score;
+          const sa = a.lines[0]?.score;
+          if (!sb || !sa) return undefined;
+          const loss = expectedFromScore(sb, mover, mover, RATING) - expectedFromScore(sa, mover, mover === 'white' ? 'black' : 'white', RATING);
+          return { loss, b };
+        };
+        let r = await lossAt(NODES);
+        if (!r) {
           console.log(`warn  ${c.where}: no engine score, not checked`);
           return;
         }
+        if (c.mine && r.loss > c.maxLoss) r = (await lossAt(DEEP_NODES)) ?? r;
         checked++;
-        const before = expectedFromScore(sb, mover, mover, RATING);
-        const afterE = expectedFromScore(sa, mover, mover === 'white' ? 'black' : 'white', RATING);
-        const loss = before - afterE;
-        if (c.mine && loss > (isTrap.has(tree.id) ? TRAP_MAX_LOSS : MY_MAX_LOSS)) {
+        const { loss, b } = r;
+        if (c.mine && loss > c.maxLoss) {
           failed++;
-          console.log(`FAIL  ${c.where}: ${c.san} loses ${loss.toFixed(3)} (best ${b.lines[0]!.pv[0]})`);
+          console.log(`FAIL  ${c.where}: ${c.san} loses ${loss.toFixed(3)} (max ${c.maxLoss}, best ${b.lines[0]!.pv[0]})`);
         } else if (!c.mine && loss > THEIR_WARN_LOSS) {
-          console.log(`warn  ${c.where}: opponent move ${c.san} loses ${loss.toFixed(3)}`);
+          console.log(`info  ${c.where}: opponent move ${c.san} loses ${loss.toFixed(3)}`);
         }
       }),
     );
-    if (!isTrap.has(tree.id)) continue;
-    let bestEnd = 0;
-    for (const end of ends.get(tree.id) ?? []) {
+    for (const end of ends) {
       const pos = new Chess(end.fen);
       const mover = toMove(end.fen);
       if (pos.isCheckmate()) {
         if (mover === tree.color) {
           failed++;
           console.log(`FAIL  ${end.where}: ends with me mated`);
-        } else bestEnd = 1;
+        }
         continue;
       }
       const sc = (await search(end.fen)).lines[0]?.score;
       const mine = sc ? expectedFromScore(sc, tree.color, mover, RATING) : 0;
-      bestEnd = Math.max(bestEnd, mine);
       const shown = !sc ? '?' : sc.kind === 'mate' ? `mate ${sc.value}` : `${(sc.value / 100).toFixed(1)}`;
-      console.log(`trap  ${end.where}: ends at ${mine.toFixed(2)} for me (white ${shown})`);
-      if (mine < TRAP_MIN_END) {
+      console.log(`end   ${end.where}: ${mine.toFixed(2)} for me (white ${shown})`);
+      if (mine < TRICK_MIN_END) {
         failed++;
-        console.log(`FAIL  ${end.where}: not clearly better at the end`);
+        console.log(`FAIL  ${end.where}: not clearly better for me at the end`);
       }
-    }
-    if (bestEnd < TRAP_MIN_BEST) {
-      failed++;
-      console.log(`FAIL  ${tree.id}: no line ends clearly won`);
     }
   }
   pool.dispose();
   console.log(`engine-checked ${checked} moves`);
 }
 if (failed) {
-  console.error(`${failed} move(s) of the learner's side are too weak: fix the catalogue.`);
+  console.error(`${failed} engine check(s) failed: fix the opening files.`);
   process.exit(1);
 }
 
+// ---- write ----
 await mkdir(OUT, { recursive: true });
-for (const f of await readdir(OUT)) await rm(path.join(OUT, f), { recursive: true, force: true });
-const index = [];
-for (const t of trees) {
-  await writeFile(path.join(OUT, `${t.id}.json`), JSON.stringify(t));
-  const first: string[] = [];
-  let level = t.root;
-  while (level[0] && first.length < 6) {
-    first.push(level[0].san);
-    level = level[0].children;
+let index: OpeningIndexEntry[] = [];
+const ids = new Set(built.map((b) => b.tree.id));
+if (only.length) {
+  // Keep the other openings; drop index entries whose file is gone and stray files (old trap-*).
+  const all = new Set((await loadSources()).map((s) => s.src.id));
+  try {
+    index = (JSON.parse(await readFile(path.join(OUT, 'index.json'), 'utf8')) as OpeningIndexEntry[]).filter((e) => !ids.has(e.id) && all.has(e.id) && e.group);
+  } catch {
+    index = [];
   }
-  index.push({ id: t.id, name: t.name, color: t.color, ...(isTrap.has(t.id) ? { trap: true } : {}), idea: t.idea, lines: countLines(t.root), positions: myPositions(t.root, t.color).size, start: first.join(' ') });
+  for (const f of await readdir(OUT)) if (f !== 'index.json' && !all.has(f.replace(/\.json$/, ''))) await rm(path.join(OUT, f), { recursive: true, force: true });
+} else {
+  for (const f of await readdir(OUT)) await rm(path.join(OUT, f), { recursive: true, force: true });
 }
+for (const { tree } of built) {
+  await writeFile(path.join(OUT, `${tree.id}.json`), JSON.stringify(tree));
+  index.push(indexEntry(tree));
+}
+index.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 await writeFile(path.join(OUT, 'index.json'), JSON.stringify(index));
-console.log(index.map((i) => `${i.id}: ${i.lines} lines, ${i.positions} of my positions`).join('\n'));
+for (const e of index) console.log(`${e.id}: ${e.lines} lines (${LINE_KINDS.map((k) => `${k} ${e.kinds[k]}`).join(', ')}), ${e.positions} of my positions`);

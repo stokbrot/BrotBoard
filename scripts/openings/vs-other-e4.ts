@@ -34,9 +34,10 @@ const o: OpeningSource = {
       moves: `1.e4 g6 2.d4 Bg7 3.Nc3 {Develop and defend e4. No hurry.} d6
 4.Be3 a6 5.Qd2 {Same setup as against the Pirc.} b5
 6.f3 {Keeps e4 safe against ...Nf6 and ...Bb7.} Nd7
-7.Bh6 {Trade the bishop on g7 before Black's kingside is ready.} Bxh6
-8.Qxh6 Bb7
-9.Nge2 {Complete development. Plan: Ng3, O-O-O or h4.}`,
+7.Nge2 {Develops without blocking the f-pawn, and keeps Bh6 and Ng3 for later.} Bb7
+8.d5 {Gains space and cuts the long diagonal of the bishop on b7.} c6
+9.dxc6 {Opens lines while Black has not castled.} Bxc6
+10.Nd4 {A strong central knight that hits the bishop on c6 and the b5 pawn.}`,
     },
     {
       kind: 'main',
@@ -115,8 +116,12 @@ const o: OpeningSource = {
 3.exd5 Qxd5
 4.Nc3 {Gains a tempo on the queen.} Qa5
 5.d4 {Takes the centre while the queen is out of play.} Nf6
-6.Bc4 {Develops with a threat on the f7 square, so Black has to keep care.} Bf5
-7.Bd2 {Unpins the knight on c3 so the queen on a5 does nothing.}`,
+6.Bd2 {Unpins the knight on c3 and takes the queen's pressure away from it.} Bg4
+7.d5 {Hits the knight on c6 and gains space while Black is behind in development.} Nxd5
+8.Nb5 {Attacks c7 with the queen on a5 loose, and threatens Nxc7+ ideas.} Qb6
+9.c4 {Kicks the knight away from the centre and opens the centre for your bishops.} Bxf3
+10.gxf3 {The doubled f-pawns are ugly, but the knight on d5 is under attack and Black\'s king is exposed.} O-O-O
+11.cxd5 {Wins the knight. Black has little to show for it.}`,
     },
     {
       kind: 'side',
@@ -126,10 +131,10 @@ const o: OpeningSource = {
 3.Bd3 {Defends e4 against the bishop on b7 and aims at the kingside.} Nf6
 4.Qe2 {Another defender for e4. Black has to be careful with ...Nxe4.} e6
 5.Nf3 Be7
-6.O-O O-O
-7.c4 {Big centre: pawns on c4, d4 and e4.} c5
-8.Nc3 cxd4
-9.Nxd4 {Pieces in the centre. White has more space and a simple plan: Rd1 and Bf4.}`,
+6.c4 {Big centre: pawns on c4, d4 and e4. Black has little space.} O-O
+7.O-O c5
+8.d5 {Gains space; the bishop on b7 is cut off.} d6
+9.Nc3 {Develops. White has a big space advantage and a simple plan: Rd1 and Bf4.}`,
     },
     {
       kind: 'side',
@@ -147,7 +152,7 @@ const o: OpeningSource = {
       kind: 'trap',
       name: 'Greedy bishop on g7',
       weight: 6,
-      moves: `1.e4 g6 2.d4 Bg7 3.Nc3 {The d4 pawn is protected by the queen.} Bxd4
+      moves: `1.e4 g6 2.d4 Bg7 3.Nc3 Bxd4 {Grabs d4, but the queen guards it.}
 4.Qxd4 {Black only took a pawn. The queen takes the bishop, so White is up a piece for a pawn.} Nf6
 5.Nf3 {Develop calmly. The extra piece will win the game.} O-O
 6.Bg5 {Pins the knight and keeps developing.}`,
@@ -157,7 +162,7 @@ const o: OpeningSource = {
       name: 'Greedy bishop on b7',
       weight: 8,
       moves: `1.e4 b6 2.d4 Bb7
-3.Bd3 {The bishop protects e4, so ...Bxe4 does not work.} Bxe4
+3.Bd3 Bxe4 {Grabs e4, but the bishop on d3 guards it.}
 4.Bxe4 {A bishop for a pawn. White is a piece up.} Nf6
 5.Bd3 {Retreats with tempo and keeps the extra piece.} e6`,
     },
@@ -167,7 +172,7 @@ const o: OpeningSource = {
       weight: 6,
       moves: `1.e4 a6 2.d4 b5
 3.Bd3 Bb7
-4.Nf3 {Develop and protect e4 twice.} Bxe4
+4.Nf3 Bxe4 {Grabs e4, but the bishop on d3 guards it.}
 5.Bxe4 {Same mistake as in the Owen: a bishop for a pawn.} Nf6
 6.Bd3 {Retreat. White is a clean piece up.} e6`,
     },

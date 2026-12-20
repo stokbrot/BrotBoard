@@ -38,6 +38,8 @@ export interface Schedule {
   box: 0 | 1 | 2 | 3 | 4 | 5;
   dueAt: number;
   seen: number;
+  /** Highest box this position ever reached (missing in old saved state). */
+  best?: number;
 }
 
 export interface OpeningNode {
@@ -45,18 +47,39 @@ export interface OpeningNode {
   san: string;
   /** Opening or variation name, when the line has one from here on. */
   name?: string;
+  /** Explains the move that leads to this node (plain English, one or two sentences). */
+  note?: string;
   children: OpeningNode[];
+}
+
+/** What a line teaches (see `scripts/openings/format.ts`). */
+export type OpeningLineKind = 'main' | 'side' | 'trap' | 'punish' | 'avoid';
+
+/** One line of the source file, in file order. */
+export interface OpeningLine {
+  /** Stable id: a hash of the UCI moves joined with spaces. */
+  id: string;
+  kind: OpeningLineKind;
+  name: string;
+  /** How often opponents go into this line (1–100). Main lines default to 50, the rest to 10. */
+  weight: number;
+  /** UCI moves from the start position. */
+  moves: string[];
 }
 
 export interface OpeningTree {
   id: string;
   name: string;
   color: Color;
+  /** Where it sits in the list, e.g. "1.e4", "vs 1.d4". */
+  group: string;
   /** One plain sentence: what this opening is about. */
   idea: string;
   keyIdeas: string[];
-  /** Possible first moves (White's first move for White openings, the reply for Black ones come as the tree root). */
+  /** All lines merged into one tree (the first move or moves of every line). */
   root: OpeningNode[];
+  /** The lines in file order: main lines, side lines, traps, punishments, traps to avoid. */
+  lines: OpeningLine[];
 }
 
 export interface OpeningState {
@@ -64,7 +87,7 @@ export interface OpeningState {
   current?: string;
   /** Position key (`<tree id>:<epd hash>`) → schedule, only for positions where I move. */
   positions: Record<string, Schedule>;
-  /** Tree id → how many of its lines were learned (shown once). */
+  /** Tree id → ids of the lines that were learned (watched and played once). */
   learned: Record<string, string[]>;
   /** How many new lines were started on this day (local date, `YYYY-MM-DD`). */
   newToday: { day: string; count: number };

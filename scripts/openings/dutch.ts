@@ -30,7 +30,7 @@ const o: OpeningSource = {
       weight: 25,
       moves: `1.d4 f5 2.c4 Nf6 3.Nc3 g6 {Same setup against the English-style start.}
         4.Nf3 Bg7 5.g3 O-O 6.Bg2 d6 7.O-O Qe8 {Same plan as against 2.g3.}
-        8.Re1 Na6 9.e4 fxe4 10.Nxe4 Nxe4 11.Rxe4 c6 {Solid: the d5 square is covered and the b7 pawn is safe.}`,
+        8.Re1 Na6 9.e4 fxe4 10.Nxe4 Nxe4 11.Rxe4 Nb4 {The knight heads for d3 and c2, hitting White's queenside and the d3 square.}`,
     },
     {
       kind: 'side',
@@ -43,8 +43,8 @@ const o: OpeningSource = {
       kind: 'side',
       name: 'Staunton Gambit, 2.e4',
       weight: 8,
-      moves: `1.d4 f5 2.e4 fxe4 {Take the pawn; you can give it back later.} 3.Nc3 Nf6 4.Bg5 e6 {Safe: it blocks the bishop's pressure and supports the knight.}
-        5.Nxe4 Be7 6.Bxf6 Bxf6 {You get the two bishops.} 7.Nf3 O-O 8.Bd3 b6 {Prepares ...Bb7 to trade the strong knight on e4.}`,
+      moves: `1.d4 f5 2.e4 fxe4 {Take the pawn; you can give it back later.} 3.Nc3 Nf6 4.Bg5 g6 {Prepares ...Bg7 and ...d6. ...e6 allows Nxe4 with a good game for White.}
+        5.f3 {White tries to rebuild the centre.} exf3 6.Nxf3 Bg7 {The bishop eyes d4 and the long diagonal.} 7.Bc4 c6 {Stops d5 and Nb5 and prepares ...Qa5 or ...d5.}`,
     },
     {
       kind: 'side',
@@ -69,15 +69,23 @@ const o: OpeningSource = {
       kind: 'trap',
       name: 'Bishop trapped on g3',
       weight: 3,
-      moves: `1.d4 f5 2.Bg5 h6 3.Bh4 g5 4.Bg3 {A natural retreat that walks into a trap.} f4 {The bishop on g3 has no safe square.}
-        5.e3 fxg3 {The bishop is lost. Taking it wins a piece.} 6.hxg3 Nf6`,
+      moves: `1.d4 f5 2.Bg5 h6 3.Bh4 g5 4.Bg3 {A natural retreat, but the bishop has few squares.} f4 {The pawn attacks the bishop and it has no safe square.}
+        5.Bxf4 {White grabs a pawn and loses a piece for two pawns.} gxf4 {The bishop is lost for two pawns.}`,
+    },
+    {
+      kind: 'punish',
+      name: 'Staunton: Nxe4 too early',
+      weight: 6,
+      moves: `1.d4 f5 2.e4 fxe4 3.Nc3 Nf6 4.Bg5 g6
+5.Nxe4 {White wins the pawn back, but the knight on e4 is attacked and nothing guards it.} Nxe4 {The f6 knight simply takes it. Bg5 does not hit my queen because e7 blocks it.}
+6.Bf4 Bg7 {I am a full knight up; ...O-O and ...d6 finish the development.}`,
     },
     {
       kind: 'avoid',
       name: 'Never take on h4: Qh5 mate',
       weight: 4,
-      moves: `1.d4 f5 2.Bg5 h6 3.Bh4 g5 4.e4 {White opens the e8-h5 diagonal.} fxe4 {Safe. 4...gxh4?? 5.Qh5# is mate on the open diagonal.}
-        5.Bxg5 hxg5 6.Qh5+ {A common try.} Rxh5 {The rook on h8 captures the queen.}`,
+      moves: `1.d4 f5 2.Bg5 h6 3.Bh4 g5 4.e4 {White opens the d1-h5 diagonal.} Bg7 {Safe: it leaves f8 free for the king. 4...fxe4 or 4...gxh4 lose at once to Qh5#.}
+        5.exf5 gxh4 {Now Qh5+ is only a check.} 6.Qh5+ Kf8 {The king steps aside and I am a piece up.}`,
     },
   ],
 };

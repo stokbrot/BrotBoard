@@ -38,7 +38,7 @@ const o: OpeningSource = {
       weight: 15,
       moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Nxf6+ {Takes the knight so Black has to damage his own pawns.} exf6 6.c3 {Gives the queen the c2 square and keeps the centre strong.}
         Bd6 7.Bd3 {Develops the bishop to a good diagonal.} O-O 8.Qc2 {Points the queen at h7 as well. Black needs to watch his king.} Re8+ 9.Ne2 {Blocks the check and develops.}
-        Nd7 10.Bf4 {Challenges the bishop on d6. Good bishops are worth keeping.}`,
+        Nd7 10.Bxh7+ {The h7 pawn is only guarded by the king, so the bishop wins it with check.} Kh8 11.Bd3 {Retreats safely. You are a clean pawn up and Black's king is uncomfortable.}`,
     },
     {
       kind: 'side',
@@ -59,7 +59,7 @@ const o: OpeningSource = {
       name: '3...e6 (French-like)',
       weight: 8,
       moves: `1.e4 c6 2.d4 d5 3.Nc3 e6 4.Nf3 {Develops. You can transpose to the lines against 4...dxe4 or play on in French style.} Nf6 5.e5 {Gains space and kicks the knight away.}
-        Nfd7 6.Be2 {Keeps the position solid. Black will attack d4 with ...c5.} c5 7.dxc5 {Takes the pawn so that the c5 break fails.} Bxc5 8.O-O {Castle and attack the e5 pawn later.}`,
+        Nfd7 6.Ng5 {Aims at h7 and f7 and stops ...c5 from being easy. The knight on d7 cannot help the king.} Be7 7.h4 {Another attacker for the kingside; Black must watch for Bxe7 and Qh5.} c5 8.Qf3 {Pressures f7 and prepares Qd3 and Qg3.} O-O 9.Qd3 {Lines up with Bd3 ideas against h7 and g7.}`,
     },
     {
       kind: 'side',
@@ -72,8 +72,8 @@ const o: OpeningSource = {
       kind: 'trap',
       name: 'Smothered mate on d6',
       weight: 15,
-      moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 {Threatens Nd6 mate. The e7 pawn is pinned and the bishop on f8 is blocked.}
-        Ngf6?? {Looks natural. Black attacks the knight but forgets the mating idea.} 6.Nd6# {The knight checks and nothing can capture it. Black's own pieces take every escape square.}`,
+      moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2
+        Ngf6?? {Looks natural, but the e7 pawn is pinned by the queen: Nd6 is mate.} 6.Nd6# {The knight checks and nothing can capture it. Black's own pieces take every escape square.}`,
     },
     {
       kind: 'trap',
@@ -87,6 +87,13 @@ const o: OpeningSource = {
       weight: 8,
       moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 5.Ng3 Bg6 6.h4 h6 7.Nf3 Nd7 8.h5 Bxh5? {Takes a pawn but the knight on g3 guards h5.} 9.Nxh5 {You win a bishop for a pawn.}
         Ngf6 10.Nxf6+ {Trade down when ahead. Black has no real attack.} Nxf6 11.Bd3 {Simply develop. You are a piece up.}`,
+    },
+    {
+      kind: 'punish',
+      name: 'Early queen check on a5',
+      weight: 6,
+      moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Bf5 5.Ng3 Bg6 6.h4 Qa5+ {A cheap check that only loses time.} 7.Bd2 {Blocks the check and develops. The black queen has nothing to attack here and will lose more time.}
+        Qd5 8.h5 {The bishop on g6 is attacked and has no good square.} Bf5 9.Nxf5 {Trades the bishop and keeps the pressure on the queen.} Qxf5 10.Nf3 {Develops. You have gained space on the kingside and Black is behind in development.}`,
     },
   ],
 };

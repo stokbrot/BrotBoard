@@ -5,7 +5,7 @@ import { CODES } from './review/pieces';
 
 describe('themes', () => {
   it('lists the built-in piece sets and boards, each with all its files', () => {
-    expect(PIECE_SETS.map((p) => p.id)).toEqual(expect.arrayContaining(['brot', 'classic']));
+    expect(PIECE_SETS.map((p) => p.id)).toEqual(expect.arrayContaining(['brot', 'classic', 'staunty']));
     expect(BOARDS.map((b) => b.id)).toEqual(expect.arrayContaining(['green', 'brown']));
     for (const p of PIECE_SETS) {
       const files = readdirSync(`public/pieces/${p.id}`);

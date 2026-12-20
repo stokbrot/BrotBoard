@@ -32,7 +32,7 @@ const o: OpeningSource = {
       name: 'Vienna Gambit: 3...exf4',
       weight: 15,
       moves:
-        'e4 e5 Nc3 Nf6 f4 exf4 e5 {Hits the knight at once. It must leave or be defended.} Qe7 Qe2 {Pins the pawn on e5 against the queen, so Black cannot take it.} Ng8 Nf3 {Develops and defends e5. Black is awkward.} g5 d4 {Take the centre. Black’s extra pawn on f4 is weak.}',
+        'e4 e5 Nc3 Nf6 f4 exf4 e5 {Hits the knight at once. It must leave or be defended.} Qe7 Qe2 {Pins the pawn on e5 against the queen, so Black cannot take it.} Ng8 Nf3 {Develops and defends e5. Black is awkward.} g5 Nd5 {Hits the queen and the c7 pawn at once, so Black has no time for ...g4.} Qc5 Qe4 {Eyes both the f4 pawn and the knight on b8.} Na6 Nxg5 {Wins the g5 pawn; the extra f4 pawn does not help Black.}',
     },
     {
       kind: 'side',
@@ -61,6 +61,27 @@ const o: OpeningSource = {
       weight: 8,
       moves:
         'e4 e5 Nc3 Nc6 Bc4 Nf6 d3 Nxe4 {This loses a piece. The d3 pawn guards e4.} dxe4 {The pawn takes and Black has nothing for the knight.} Qh4 Qe2 {Black has only a pawn for the piece. White just defends and is a clear piece up.}',
+    },
+    {
+      kind: 'punish',
+      name: 'Early ...Nc6 against the f4 gambit',
+      weight: 7,
+      moves:
+        'e4 e5 Nc3 Nf6 f4 Nc6 {Natural development, but it ignores the pawn tension.} 4.fxe5 Nxe5 5.d4 {Kicks the knight and builds the big centre.} Ng6 6.e5 {Hits the knight on f6 again; it must go back.} Ng8 7.Nf3 {Develops with a lasting space advantage.}',
+    },
+    {
+      kind: 'punish',
+      name: 'Knight jumps to h5',
+      weight: 6,
+      moves:
+        'e4 e5 Nc3 Nf6 f4 exf4 e5 Nh5 {Looks like a safe square, but the e2 pawn is gone.} Qxh5 {The queen takes along the open diagonal: the knight is lost.} Nc6',
+    },
+    {
+      kind: 'trap',
+      name: 'Greedy bishop on d4',
+      weight: 6,
+      moves:
+        'e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Nf3 Be7 d4 O-O Bd3 f5 exf6 Bxf6 O-O Nxc3 {Trades knights.} bxc3 Bxd4+ {Greedy: it grabs a pawn and gives the bishop away.} Nxd4 {The knight takes the bishop; Black has only a pawn for it and is a piece down.}',
     },
   ],
 };

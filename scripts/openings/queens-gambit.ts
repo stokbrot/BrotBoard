@@ -61,14 +61,14 @@ const o: OpeningSource = {
       name: 'Albin Countergambit 2...e5',
       weight: 8,
       moves:
-        '1.d4 d5 2.c4 e5 {The Albin Countergambit: Black gives a pawn for quick play.} 3.dxe5 d4 4.Nf3 {Develops and prepares to win the d4 pawn. Do not play e3.} Nc6 5.g3 {Fianchetto the bishop: it looks down at the long diagonal and protects c4.} Be6 6.Nbd2 {Guards the knight and the c4 pawn.} Qd7 7.Bg2 {Develops and pressures the long diagonal.} O-O-O 8.O-O {King safe; you keep the extra pawn.}',
+        '1.d4 d5 2.c4 e5 {The Albin Countergambit: Black gives a pawn for quick play.} 3.dxe5 d4 4.Nf3 {Develop the knight. Do not play 4.e3?? Bb4+ 5.Bd2 dxe3 6.Bxb4 exf2+ 7.Ke2 fxg1=N+ and Black wins.} Nc6 5.g3 {Fianchetto the bishop: it looks down at the long diagonal and protects c4.} Be6 6.Nbd2 {Guards the knight and the c4 pawn.} Qd7 7.Bg2 {Develops and pressures the long diagonal.} O-O-O 8.O-O {King safe; you keep the extra pawn.}',
     },
     {
       kind: 'trap',
       name: 'Greedy Gambit Accepted',
       weight: 10,
       moves:
-        '1.d4 d5 2.c4 dxc4 3.e3 b5 {Black tries to hold the pawn with ...b5.} 4.a4 {Attacks the pawn that holds the chain together.} c6 5.axb5 cxb5 {Natural, but it opens the long diagonal.} 6.Qf3 {The queen hits the rook on a8 and f7.} Bb7 {A natural defence.} 7.Qxb7 {Wins the bishop for free: it is not guarded.} Nd7 8.Qxa8 {The rook falls as well.}',
+        '1.d4 d5 2.c4 dxc4 3.e3 b5 {Black tries to hold the pawn with ...b5.} 4.a4 {Attacks the pawn that holds the chain together.} c6 5.axb5 cxb5 {Natural, but it opens the long diagonal to b7.} 6.Qf3 {The queen hits the rook on a8 and f7.} Bb7 {A natural defence.} 7.Qxb7 {Wins the bishop: it is not guarded, and the rook on a8 is still loose.} Nd7',
     },
     {
       kind: 'punish',
@@ -83,13 +83,6 @@ const o: OpeningSource = {
       weight: 6,
       moves:
         '1.d4 d5 2.c4 Bf5 {The Baltic: the bishop comes out before ...e6.} 3.cxd5 Qxd5 {Taking back is fine for Black, but it leaves the queen exposed.} 4.Nc3 {Hits the queen with a developing move.} Qxd4 {Greedy: it loses the queen.} 5.Qxd4 {The queen is guarded by nothing.}',
-    },
-    {
-      kind: 'avoid',
-      name: 'Elephant Trap: do not grab on d5',
-      weight: 8,
-      moves:
-        '1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Nbd7 5.cxd5 exd5 {The knight on d7 and the pin on f6 invite Nxd5.} 6.e3 {Do not play Nxd5?? Nxd5 7.Bxd8 Bb4+ and Black wins back the queen with a piece more.} c6 7.Bd3 Be7 8.Qc2 O-O 9.Nf3 Re8 10.O-O {A solid Exchange structure; your king is safe and you have a minority attack ahead.}',
     },
     {
       kind: 'avoid',

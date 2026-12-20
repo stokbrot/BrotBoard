@@ -125,6 +125,7 @@ export function checkOpening(src: OpeningSource): { lines: CheckedLine[]; proble
   if (src.lines?.[0]?.kind !== 'main') problems.push('the first line must be a main line (it is learned first)');
   const myMoveAt = new Map<string, { san: string; where: string }>();
   const names = new Set<string>();
+  const sameMoves = new Map<string, string>();
   (src.lines ?? []).forEach((line, index) => {
     const where = `line ${index + 1} "${line.name}"`;
     if (!LINE_KINDS.includes(line.kind)) problems.push(`${where}: unknown kind ${line.kind}`);
@@ -166,6 +167,10 @@ export function checkOpening(src: OpeningSource): { lines: CheckedLine[]; proble
     if (moves.length < 4) problems.push(`${where}: too short`);
     if (moves.length > 0 && !moves[moves.length - 1]!.mine && (line.kind === 'main' || line.kind === 'side')) warnings.push(`${where}: ends on the opponent's move (end on mine)`);
     if (!moves.some((m) => m.note)) warnings.push(`${where}: no notes`);
+    const ids = moves.map((m) => m.uci).join(' ');
+    const twin = sameMoves.get(ids);
+    if (twin) warnings.push(`${where}: same moves as "${twin}" (the build keeps only the first; make it longer or merge them)`);
+    else sameMoves.set(ids, line.name);
     lines.push({ index, line, moves });
   });
   return { lines, problems, warnings };

@@ -106,7 +106,7 @@ bxc3 Qe7 {Prepares ...Nd8 and ...Ne6, or ...Ne6 at once.} Re1 Nd8 {The knight re
       name: 'Ponziani (3.c3)',
       weight: 5,
       moves: `e4 e5 Nf3 Nc6 c3 {White wants d4 next.} Nf6 {Attack e4 and let White commit.} d4 Nxe4 {Take it. White gets some play, but it is a free pawn.}
-d5 Ne7 {Do not run: the knight goes to a better square.} Nxe5 Ng6 {Hits the knight on e5 and gets your pieces out.}`,
+d5 Bc5 {Develops with a threat on f2 and lets the knight on c6 be taken.} dxc6 Bxf2+ {Check. White's king cannot castle any more.} Ke2 Bb6 {The bishop is safe and I get a lasting initiative.}`,
     },
     {
       kind: 'side',
@@ -137,7 +137,7 @@ c3 Nc6 {Pressure on d4. White needs a lot of time to get the pawn back.}`,
       weight: 6,
       moves: `e4 e5 Bc4 {The Bishop's Opening: it hits f7.} Nf6 {Develop and hit e4.} d3 {Defends e4 quietly.} c6 {Prepares ...d5 and opens space for the queen.}
 Nf3 d5 {Strike in the centre.} Bb3 Bd6 {Develops and keeps e5 safe.} O-O O-O {Castle. Black has a fine, equal game.}
-Nc3 Nbd7 {Heads for b6 or f8 and supports e5.}`,
+Nc3 d4 {Kicks the knight and gains space; it will not find a good square.} Ne2 c5 {Supports d4 and opens the c6 square for the knight.} Ng3 Nc6 {All pieces are out and the centre is mine.}`,
     },
     {
       kind: 'side',
@@ -160,6 +160,19 @@ O-O-O Re8 {The rook looks at the queen on e3.}`,
       weight: 4,
       moves: `e4 e5 Bc4 Nf6 Qh5 {Looks like the Scholar's mate, but the knight is on f6.} Nxh5 {The queen hangs. This loses at once.}
 Bxf7+ Kxf7 {Take the bishop. Black is a queen up.}`,
+    },
+    {
+      kind: 'punish',
+      name: 'Early queen: 2.Qh5',
+      weight: 5,
+      moves: `e4 e5 Qh5 {The queen comes out too early.} Nc6 {Develops and defends e5. The queen has no real threat yet.} Bc4 g6 {Hits the queen and blocks the h5-e8 line.}
+Qf3 Nf6 {Develops with tempo and hits e4; the queen must watch f7.} Qxf6 {Greedy: the queen takes a knight but is simply recaptured.} Qxf6 {A queen trade that costs White a knight.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Scotch: Ba6 trap',
+      weight: 8,
+      moves: `e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5 c4 Ba6 cxd5 {Wins a knight, but it opens the line to White's queen.} Bxe2 {The bishop takes the queen; White cannot keep both pieces.}`,
     },
   ],
 };

@@ -44,13 +44,6 @@ const o: OpeningSource = {
     },
     {
       kind: 'side',
-      name: 'Early ...Nh5 hits the bishop',
-      weight: 6,
-      moves:
-        '1.d4 d5 2.Bf4 Nf6 3.e3 Nh5 {Black attacks the bishop and wants the bishop pair.} 4.Bg3 {Retreat and offer the trade; ...Nxg3 hxg3 opens the h-file for you.} Nxg3 5.hxg3 {Capture toward the centre. g3 supports f4 and e4 later.} e6 6.Bd3 {Develops and pins Black\u2019s plans on the h7 square.} Bd6 7.Nf3 O-O 8.Nbd2 {Standard development. Plan: e4 or c3 and Qe2.}',
-    },
-    {
-      kind: 'side',
       name: '1...Nf6 2.Nf3 e6 (Queen\u2019s Indian setup)',
       weight: 10,
       moves:
@@ -61,14 +54,14 @@ const o: OpeningSource = {
       name: 'Colle-style vs 1...e6 and ...d5',
       weight: 10,
       moves:
-        '1.d4 e6 2.Nf3 {Same London structure after ...Nf6; we will meet 3...d5 with Bf4.} Nf6 3.Bf4 d5 4.e3 c5 5.c3 {Solid again: the pawn triangle holds d4.} Nc6 6.Nbd2 Bd6 7.Bg3 O-O 8.Bd3 {The same position as in the classical main line.}',
+        '1.d4 e6 2.Nf3 {Same London structure after ...Nf6; we will meet 3...d5 with Bf4.} Nf6 3.Bf4 d5 4.e3 c5 5.c3 {Solid again: the pawn triangle holds d4.} Nc6 6.Nbd2 Bd6 7.Bg3 O-O 8.Bd3',
     },
     {
       kind: 'side',
       name: 'Dutch Defence (1...f5)',
       weight: 8,
       moves:
-        '1.d4 f5 2.Bf4 {Against the Dutch the London bishop already hits c7 and e5.} Nf6 3.e3 e6 4.Nf3 Be7 5.Bd3 {Hits f5 and stands next to the future e4 break.} O-O 6.h3 {Gives the bishop f4 a retreat and stops ...Ng4.} d5 7.c3 c5 8.Nbd2 {Complete setup. Black has a stonewall pawn wall; you aim for Ne5 and Qe2.}',
+        '1.d4 f5 2.Bf4 {Against the Dutch the London bishop already hits c7 and e5.} Nf6 3.e3 e6 4.Nf3 Be7 5.Bd3 {Hits f5 and stands next to the future e4 break.} O-O 6.h3 {Gives the bishop f4 a retreat and stops ...Ng4.} d5 7.O-O {Castle first; c3 and Nbd2 can wait until you see what Black does.} c6 8.c4 {Grabs space and fights for e5 before Black closes the centre.}',
     },
     {
       kind: 'side',
@@ -82,14 +75,21 @@ const o: OpeningSource = {
       name: '3...Qb6 without ...Nc6',
       weight: 5,
       moves:
-        '1.d4 d5 2.Bf4 c5 3.e3 Qb6 {Black attacks b2 straight away.} 4.Qc1 {Guards b2 and keeps the pieces behind it flexible.} Nc6 5.c3 {Now the structure is solid.} Nf6 6.Nf3 {Develop. Do not leave b2 unguarded.}',
+        '1.d4 d5 2.Bf4 c5 3.e3 Qb6 {Black attacks b2 straight away.} 4.Nc3 {Lets b2 go on purpose. After ...Qxb2 the queen gets trapped; otherwise Nb5 makes threats.} e6 5.Nb5 {Hits c7 and a7 and stops the queen from being comfortable.} Na6 6.c3 {Now b2 is covered for good and Black\u2019s pieces are awkward.} Be7 7.Nf3 {Develop; the queen has nothing to bite on.}',
     },
     {
       kind: 'trap',
       name: 'Poisoned b2',
       weight: 8,
       moves:
-        '1.d4 d5 2.Bf4 c5 3.e3 Qb6 4.Qc1 {Guards b2.} Qxb2 {Greedy. It looks like a free pawn.} 5.Qxb2 {The queen is captured for free: b2 was defended.} cxd4 6.exd4 {A queen up.}',
+        '1.d4 d5 2.Bf4 c5 3.e3 Qb6 4.Nc3 Qxb2 {Greedy. It looks like a free pawn, but the queen is far from home.} 5.Nxd5 {Takes a pawn with threats of Nc7+ and Rb1; the queen has no safe retreat.} Bf5 6.Rb1 Qxa2 7.Nc7+ Kd8 8.Nxa8',
+    },
+    {
+      kind: 'punish',
+      name: 'Knight jumps to h5',
+      weight: 6,
+      moves:
+        '1.d4 d5 2.Bf4 Nf6 3.e3 Nh5 {Looks like it hits the bishop, but the knight has no support.} 4.Qxh5 {The e3 pawn opened the diagonal for the queen, so the knight is simply lost.} e6',
     },
     {
       kind: 'punish',
@@ -97,13 +97,6 @@ const o: OpeningSource = {
       weight: 5,
       moves:
         '1.d4 d5 2.Bf4 Qd6 {The queen steps onto the diagonal of your bishop.} 3.Bxd6 {The bishop takes the queen. Black has no good recapture for a queen.} exd6 4.e3 {A whole queen up for a bishop.}',
-    },
-    {
-      kind: 'avoid',
-      name: 'Do not forget b2 against ...Qb6',
-      weight: 10,
-      moves:
-        '1.d4 d5 2.Bf4 c5 3.e3 Nc6 4.c3 Qb6 5.Qb3 {The only good move. Do NOT play Nd2 here: ...Qxb2 wins a pawn and your rook is under fire.} c4 6.Qxb6 axb6 7.Nd2 e6 8.Ngf3 Nf6 9.Be2',
     },
   ],
 };

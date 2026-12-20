@@ -40,9 +40,9 @@ const o: OpeningSource = {
       name: '4.e4 Nxe5 5.f4',
       weight: 15,
       moves: `1.d4 Nf6 2.c4 e5 3.dxe5 Ng4 4.e4 {White grabs the centre.} Nxe5 {Takes the pawn with the knight; the e4 pawn is not under fire.}
-        5.f4 {Kicks the knight away.} Ng6 {Keeps the knight close to the kingside and the centre.}
+        5.f4 {Kicks the knight away.} Nec6 {The knight goes to c6, where it blocks nothing and keeps d4 and e5 covered.}
         6.Nf3 Bb4+ {Check makes White decide how to block.}
-        7.Bd2 Bxd2+ 8.Nbxd2 d6 {Controls e5 and opens the bishop; Black is solid.}`,
+        7.Nc3 d6 {Controls e5 and opens the bishop; Black is solid and can castle next.}`,
     },
     {
       kind: 'side',
@@ -50,7 +50,8 @@ const o: OpeningSource = {
       weight: 10,
       moves: `1.d4 Nf6 2.c4 e5 3.dxe5 Ng4 4.e3 {White tries to hit the knight with h3 later.} Nxe5 {Wins the pawn back at once.}
         5.Nc3 Bb4 {Pins the knight and hits e1-a5 diagonal ideas.}
-        6.Qc2 Bxc3+ 7.Qxc3 d6 {Solid: the knight on e5 is safe.}`,
+        6.Qc2 Nbc6 {Develops and protects the knight on e5; the bishop on b4 is also guarded.}
+        7.a3 Bxc3+ 8.Qxc3 O-O {Black has a safe king and easy development.}`,
     },
     {
       kind: 'side',
