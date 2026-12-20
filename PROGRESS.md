@@ -189,3 +189,10 @@ tests (extension on the PC, phone after merge), then fix what they report.
 - Own pointer drag in `ReviewBoard`: piece centred under the pointer from the first press, moved per frame without React renders, no slide animation after a drop, hover frame on the target square. Board colours from the friend's design. Details in DECISIONS.md.
 - Own soft piece set "brot" (`scripts/make-pieces.mjs` → `public/pieces/brot/`), replaces cburnett.
 - Open: the user tries drag and pieces on the PC and phone.
+
+## Opening trainer rebuilt (Dec 20)
+- Traps are no longer a separate group: every opening has main lines, sidelines, traps you can set, punish lines (their mistake) and avoid lines (their trap), with short notes on the moves.
+- 25 openings (12 White, 13 Black), 298 lines, one file each in `scripts/openings/` (format and rules in its README). All 3254 moves engine-checked by the build; trick lines end at least 0.6 expected points for me.
+- Drill modes per opening: Learn (5 new lines a day), Practise (due), Traps & tricks, Play it out (random replies by weight), Weakest; mastery per line.
+- Tests: 300 unit, Playwright 166 passed / 3 skipped (375 px, Pixel 7, desktop). Screens checked at 375 px and desktop.
+- Open: some openings are still short of traps/avoid lines (only engine-proven ones were added); the user tries the trainer on the phone.

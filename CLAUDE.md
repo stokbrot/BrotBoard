@@ -18,6 +18,9 @@ The full specification is `SPEC.md`. **Read `PROGRESS.md` first in every session
 | `npx tsx scripts/calibrate.ts [--pipeline]` | all calibration cases → `calibration/RESULTS.md` |
 | `npx tsx scripts/calibrate.ts --api [--extra] [--tune]` | API accuracy check (train/test, `--extra` adds the 81-game holdout) |
 | `node scripts/fetch-extra-games.mjs` | refetch the holdout games into `calibration/api/extra.json` |
+| `npx tsx scripts/check-openings.ts [id ...]` | fast format check of `scripts/openings/*.ts` (no engine) |
+| `npx tsx scripts/eval-line.ts --opening id [--line "name"] [--best]` | Stockfish check of an opening file or one line (`white\|black "<SAN>"`) |
+| `npx tsx scripts/build-opening-trees.ts [--only id,id] [--no-engine]` | engine-check all openings and write `public/openings/` |
 
 In cloud sessions Playwright uses the pre-installed Chromium at `/opt/pw-browsers/chromium`
 (see `playwright.config.ts`). Never run `playwright install`.
