@@ -152,7 +152,7 @@ const o: OpeningSource = {
       kind: 'trap',
       name: 'Greedy bishop on g7',
       weight: 6,
-      moves: `1.e4 g6 2.d4 Bg7 3.Nc3 {The d4 pawn is protected by the queen.} Bxd4
+      moves: `1.e4 g6 2.d4 Bg7 3.Nc3 Bxd4 {Grabs d4, but the queen guards it.}
 4.Qxd4 {Black only took a pawn. The queen takes the bishop, so White is up a piece for a pawn.} Nf6
 5.Nf3 {Develop calmly. The extra piece will win the game.} O-O
 6.Bg5 {Pins the knight and keeps developing.}`,
@@ -162,7 +162,7 @@ const o: OpeningSource = {
       name: 'Greedy bishop on b7',
       weight: 8,
       moves: `1.e4 b6 2.d4 Bb7
-3.Bd3 {The bishop protects e4, so ...Bxe4 does not work.} Bxe4
+3.Bd3 Bxe4 {Grabs e4, but the bishop on d3 guards it.}
 4.Bxe4 {A bishop for a pawn. White is a piece up.} Nf6
 5.Bd3 {Retreats with tempo and keeps the extra piece.} e6`,
     },
@@ -172,7 +172,7 @@ const o: OpeningSource = {
       weight: 6,
       moves: `1.e4 a6 2.d4 b5
 3.Bd3 Bb7
-4.Nf3 {Develop and protect e4 twice.} Bxe4
+4.Nf3 Bxe4 {Grabs e4, but the bishop on d3 guards it.}
 5.Bxe4 {Same mistake as in the Owen: a bishop for a pawn.} Nf6
 6.Bd3 {Retreat. White is a clean piece up.} e6`,
     },

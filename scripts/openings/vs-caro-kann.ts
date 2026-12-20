@@ -72,8 +72,8 @@ const o: OpeningSource = {
       kind: 'trap',
       name: 'Smothered mate on d6',
       weight: 15,
-      moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 {Threatens Nd6 mate. The e7 pawn is pinned and the bishop on f8 is blocked.}
-        Ngf6?? {Looks natural. Black attacks the knight but forgets the mating idea.} 6.Nd6# {The knight checks and nothing can capture it. Black's own pieces take every escape square.}`,
+      moves: `1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2
+        Ngf6?? {Looks natural, but the e7 pawn is pinned by the queen: Nd6 is mate.} 6.Nd6# {The knight checks and nothing can capture it. Black's own pieces take every escape square.}`,
     },
     {
       kind: 'trap',
