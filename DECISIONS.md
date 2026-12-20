@@ -270,4 +270,4 @@ Small decisions made without asking, newest last. Change any of them freely.
 
 ## Clean piece sets
 - The user found the piece SVGs poor. The sets neo, 3d_neo, neo_wood, wood and alpha in `public/pieces/` are traced copies (thousands of traced curves) of chess.com's piece art: not improved by us. Added seven hand-drawn vector sets from the Lichess project instead (staunty, cardinal, maestro, fresca, california, chessnut, merida; licences in `licenses/pieces-lichess.md`), unmodified.
-- Default set is now staunty (soft, closest to the look the user wants); brot and classic stay selectable.
+- Default set stays neo (the user's choice); the Lichess sets, brot and classic are selectable.

@@ -20,7 +20,7 @@ export interface Theme {
 
 export const PIECE_SETS: readonly PieceSet[] = index.pieces;
 export const BOARDS: readonly BoardTheme[] = index.boards;
-const DEFAULT_PIECES = 'staunty';
+const DEFAULT_PIECES = 'neo';
 const DEFAULT_BOARD = 'green';
 const PIECES_KEY = 'brotboard.pieces';
 const BOARD_KEY = 'brotboard.board';
