@@ -26,7 +26,7 @@ const o: OpeningSource = {
       name: 'Four Knights: 4...Bb4',
       weight: 25,
       moves:
-        'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 {Pins the knight on c3.} Bg2 {Develops and ignores the pin.} O-O O-O e4 {Black attacks the knight on f3.} Ng5 {The knight goes to g5 and hits e4.} Bxc3 {Black trades the pinned knight.} dxc3 {Opens the queen file and eyes the e4 pawn.} h6 Nh3 {The knight steps aside and may come to f4.} d6 f3 {Breaks up the e4 pawn and opens the game for the bishops.}',
+        'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 Bb4 {Pins the knight on c3.} Bg2 {Develops and ignores the pin.} O-O O-O e4 {Black attacks the knight on f3.} Ng5 {The knight goes to g5 and hits e4.} Bxc3 {Black trades the pinned knight.} dxc3 {Opens the queen file and eyes the e4 pawn.} h6 Nxe4 {The knight on g5 was attacked, but Black\u2019s h6 lost the e4 pawn: both recaptures work for you.} Nxe4 Bxe4 {The bishop takes with a clear extra pawn.}',
     },
     {
       kind: 'main',
@@ -96,7 +96,7 @@ const o: OpeningSource = {
       name: 'Modern: 1...g6',
       weight: 6,
       moves:
-        'c4 g6 Nc3 Bg7 e4 {Takes the centre.} d6 d4 Nf6 Nf3 {Develops and guards d4.} O-O Be2 e5 O-O {King safe first.}',
+        'c4 g6 Nc3 Bg7 d4 {Takes the centre first; e4 follows once Black commits a knight.} Nf6 e4 {Now you have the classical big centre.} d6 Nf3 {Develops and guards d4.} O-O Be2 e5 O-O',
     },
     {
       kind: 'trap',
@@ -106,11 +106,11 @@ const o: OpeningSource = {
         'c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Qxd5 {This loses the queen: the knight on c3 attacks d5.} Nxd5 {Wins the queen for a knight.} Nxd5 Bg2 {The knight on d5 is attacked and White is far ahead.}',
     },
     {
-      kind: 'avoid',
-      name: 'Elephant Trap',
-      weight: 8,
+      kind: 'trap',
+      name: 'Greedy knight on e4',
+      weight: 6,
       moves:
-        'c4 e6 Nc3 d5 d4 Nf6 Bg5 Nbd7 cxd5 exd5 e3 {Safe. Grabbing 6.Nxd5? Nxd5 7.Bxd8 Bb4+ and White loses the queen for a bishop.} c6 Bd3 Be7 Nge2 O-O Qc2 {A normal and safe set-up.}',
+        'c4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O d3 d6 Nc3 Qe8 e4 fxe4 dxe4 Nxe4 {Looks like a free pawn, but the knight has no support.} Nxe4 {Wins a whole knight: nothing on e8 or e6 can take back on e4.}',
     },
   ],
 };
