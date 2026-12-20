@@ -267,3 +267,7 @@ Small decisions made without asking, newest last. Change any of them freely.
 - New lines per day: 5 (was 3), because the files are much larger now.
 - A wrong move no longer jumps back with an arrow by itself: the card says "Not your repertoire move" with Try again / Show move, so the learner can think again first.
 - Engine check of opening files: a move over its limit at 300k nodes is searched again at 1.5M nodes before it fails (300k is noisy around 0.05). The trunk every line of a file shares defines the opening (the learner's choice, e.g. the Budapest's 2...e5): my moves there may lose up to 0.15. Same rules in `scripts/eval-line.ts` and the build.
+
+## Clean piece sets
+- The user found the piece SVGs poor. The sets neo, 3d_neo, neo_wood, wood and alpha in `public/pieces/` are traced copies (thousands of traced curves) of chess.com's piece art: not improved by us. Added seven hand-drawn vector sets from the Lichess project instead (staunty, cardinal, maestro, fresca, california, chessnut, merida; licences in `licenses/pieces-lichess.md`), unmodified.
+- Default set is now staunty (soft, closest to the look the user wants); brot and classic stay selectable.
