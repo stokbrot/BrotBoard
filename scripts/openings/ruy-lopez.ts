@@ -66,7 +66,7 @@ const o: OpeningSource = {
       weight: 5,
       moves: `1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 b5 {Kicks the bishop at once.} 5.Bb3 {The bishop is fine here and eyes f7.} Bc5
         6.c3 {Prepares d4 and takes the b4 square away.} d6 7.d4 {Strikes in the centre while Black has not castled.} Bb6
-        8.O-O Nf6 9.Re1 {Develop and protect e4.} O-O 10.Nbd2 {Supports e4 and keeps the centre together.}`,
+        8.dxe5 {The bishop on b6 left the centre, so take the pawn first.} dxe5 9.Qxd8+ {Trades queens so Black has no time to protect e5.} Nxd8 10.Nxe5 {You win a pawn: the e5 pawn only had the knight behind it.}`,
     },
     {
       kind: 'side',
@@ -121,6 +121,13 @@ const o: OpeningSource = {
         5.Nc6+ {Discovered check: the queen on d8 falls.}`,
     },
     {
+      kind: 'trap',
+      name: 'Closed Ruy: ...Nxe4 too late',
+      weight: 6,
+      moves: `1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 Nf6 5.O-O Be7 6.Re1 b5 7.Bb3 O-O 8.c3 Nxe4 {Black grabs the pawn, but the knight on e4 is now pinned on the e-file.} 9.Rxe4 {The rook takes the knight, and the e5 pawn is loose.} d5 {Black forks the rook and hopes to win it back.}
+        10.Rxe5 {The rook was attacked, so it takes the loose e5 pawn and trades itself off.} Nxe5 11.Nxe5 {You come out clearly ahead: the knight you won on e4 is worth more than the pawn.}`,
+    },
+    {
       kind: 'punish',
       name: 'Damiano punisher (2...f6)',
       weight: 6,
@@ -133,13 +140,6 @@ const o: OpeningSource = {
       weight: 4,
       moves: `1.e4 e5 2.Nf3 f6 3.Nxe5 fxe5 4.Qh5+ Ke7 {The king is exposed on e7.} 5.Qxe5+ Kf7 6.Bc4+ {Develops with check and wins time.} d5
         7.Bxd5+ {The bishop takes with check and the king is in a mating net.} Kg6 8.h4 {Threatens h5 and a quick mate.}`,
-    },
-    {
-      kind: 'avoid',
-      name: 'Noah\'s Ark trap',
-      weight: 5,
-      moves: `1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Ba4 d6 5.c3 {Do NOT play d4 yet: after 5.d4 b5 6.Bb3 Nxd4 7.Nxd4 exd4 8.Qxd4 c5 the queen moves and ...c4 traps the bishop.} b5
-        6.Bc2 {Safe retreat: the bishop stays on the diagonal and your centre plan is intact.} Nf6 7.O-O {Develop and castle before opening the centre.}`,
     },
   ],
 };

@@ -63,9 +63,9 @@ const o: OpeningSource = {
       name: 'Early ...f6',
       weight: 6,
       moves: `1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Nc6 5.Nf3 f6
-6.exf6 {Open the e-file and trade off the cramped pawn structure.} Nxf6
-7.Bd3 {Develops with tempo and eyes h7.} Bd6
-8.O-O {Castle. You are ahead in development.}`,
+6.Bd3 {Develops and eyes h7. Black must decide how to meet the pressure on e5.} fxe5
+7.Nxe5 {Takes the pawn with a knight that attacks c6 and f7. The e-file is open for you.} Nf6
+8.Be3 {Guards d4 and gets ready for O-O. Black has weakened the king and e6.}`,
     },
     {
       kind: 'side',
@@ -87,9 +87,22 @@ const o: OpeningSource = {
 3.Nf3 {Develop and protect e5 ideas.} Bb7
 4.Bd3 {Defends e4 and develops.} Nf6
 5.Qe2 {Protects e4 so that Black cannot trade it.} Be7
-6.O-O O-O
-7.c4 {Takes space in the centre.} d6
-8.Nc3 {Develop the last minor piece.}`,
+6.e5 {Kicks the knight at once: it has no good square except back to g8.} Ng8
+7.c4 {Space in the centre. The bishop on b7 is shut in by e5 and d4.} d6
+8.O-O Nd7
+9.Rd1 {Puts the rook behind d4 and prepares to open the centre with exd6 or d5.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Queen grabs the b2 pawn',
+      weight: 8,
+      moves: `1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Nc6 5.Nf3 Qb6 6.a3 c4 7.Nbd2 Na5 8.Be2 Bd7 9.O-O Qxb2 {Black takes the b2 pawn, forgetting that the bishop on c1 still guards it.} 10.Bxb2 {The bishop takes the queen. Black has lost his queen for a pawn.}`,
+    },
+    {
+      kind: 'trap',
+      name: 'Owen: knight jumps to e4',
+      weight: 8,
+      moves: `1.e4 e6 2.d4 b6 3.Nf3 Bb7 4.Bd3 Nf6 5.Qe2 Be7 6.e5 Ne4 {Looks active, but the bishop on b7 is behind the knight.} 7.Bxe4 {Trades the bishop for the knight.} Bxe4 8.Qxe4 {The bishop on e4 is not protected, so the queen wins a clean piece.}`,
     },
     {
       kind: 'punish',
